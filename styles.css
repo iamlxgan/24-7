@@ -8,13 +8,13 @@
   --gray2:#C7C7CC;
   --line:#E5E5EA;
   --blue:#0A84FF;
-  --logan:#5B8EC9;
-  --lily:#D9778A;
-  --pink:#D9778A;
+  --logan:#86A9CE;
+  --lily:#DB9AA6;
+  --pink:#DB9AA6;
   --green:#34C759;
   --orange:#FF9F0A;
   --red:#FF3B30;
-  --person:#5B8EC9;
+  --person:#86A9CE;
   --safe-top:env(safe-area-inset-top,0px);
   --safe-bottom:env(safe-area-inset-bottom,0px);
 }
@@ -116,7 +116,7 @@ svg{display:block}
 .ring{width:100%;height:auto}
 .ring-track{fill:none;stroke:#EFEFF4;stroke-width:14}
 .ring-progress{
-  fill:none;stroke:var(--person);stroke-width:14;stroke-linecap:round;
+  fill:none;stroke:var(--person);stroke-width:14;stroke-linecap:round;opacity:.82;
   transform:rotate(-90deg);transform-origin:130px 130px;
   transition:stroke-dashoffset .9s linear;
 }
