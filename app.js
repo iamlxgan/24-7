@@ -934,6 +934,7 @@
     ui.sheetDate = ui.selected;
     ui.sheetMeal = guessMeal();
     $('#sheetDate').value = ui.sheetDate;
+    buildQuickGrid();
     renderAddSheet();
     $('#foodName').value = '';
     $('#foodKcal').value = '';
@@ -947,7 +948,6 @@
     document.querySelectorAll('#sheetMeal button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.meal === ui.sheetMeal);
     });
-    buildQuickGrid();
   }
 
   function estCafeKcal(name) {
@@ -1315,15 +1315,16 @@
     $('#quickGrid').addEventListener('click', function (ev) {
       var c = ev.target.closest('[data-cn]');
       if (c) {
-        var cName = c.dataset.cn, cKcal = Number(c.dataset.ck);
-        addFood({ who: ui.sheetWho, meal: ui.sheetMeal, name: cName, kcal: cKcal, date: ui.sheetDate });
-        showToast(WHO[ui.sheetWho].name + ' · ' + mealLabel(ui.sheetMeal) + '에 ' + cName + ' ' + cKcal + 'kcal 추가');
-        closeSheet($('#addSheet'), $('#addBackdrop'));
+        $('#foodName').value = c.dataset.cn;
+        $('#foodKcal').value = c.dataset.ck;
         return;
       }
       var b = ev.target.closest('[data-q]');
       if (!b) return;
-      addQuickFood(Number(b.dataset.q));
+      var q = QUICK[Number(b.dataset.q)];
+      if (!q) return;
+      $('#foodName').value = q.name;
+      $('#foodKcal').value = q.kcal;
     });
 
     $('#foodForm').addEventListener('submit', function (ev) {
