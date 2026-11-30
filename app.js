@@ -129,7 +129,7 @@
       Object.keys(doc.fastDays).forEach(function (key) {
         var v = doc.fastDays[key];
         if (!v || WHOS.indexOf(v.who) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(v.date || '')) return;
-        d.fastDays[v.who + '|' + v.date] = { who: v.who, date: v.date, t: Number(v.t) || 0 };
+        d.fastDays[v.who + '|' + v.date] = { who: v.who, date: v.date, del: !!v.del, t: Number(v.t) || 0 };
       });
     }
     if (doc.entries && typeof doc.entries === 'object') {
@@ -324,20 +324,25 @@
     pill.classList.toggle('eating', p.eating || p.completed);
     $('#statePillText').textContent = p.eating ? '식사 가능' : (p.completed ? '단식 성공!' : '단식 중');
 
-    if (p.completed) {
+    if (p.eating) {
+      $('#countdown').textContent = fmtHMS(p.remain);
+      $('#countdownLabel').textContent = '식사 마감까지';
+      $('#stateTitle').textContent = '지금은 먹어도 되어요!';
+    } else if (p.manual) {
       $('#countdown').textContent = fmtHMS(p.elapsed);
-      $('#countdownLabel').textContent = '목표 달성 · 경과 시간';
-      $('#stateTitle').textContent = '단식 목표를 달성했어요!';
+      $('#countdownLabel').textContent = p.completed ? '목표 달성! · 단식 경과' : ('단식 경과 · 목표 ' + Math.round(p.total / 3600) + '시간');
+      $('#stateTitle').textContent = p.completed ? '단식 목표를 달성했어요!' : '지금은 참으세요!';
     } else {
       $('#countdown').textContent = fmtHMS(p.remain);
-      $('#countdownLabel').textContent = p.eating ? '식사 마감까지' : '목표 단식까지';
-      $('#stateTitle').textContent = p.eating ? '지금은 먹어도 되어요!' : '지금은 참으세요!';
+      $('#countdownLabel').textContent = '다음 식사까지';
+      $('#stateTitle').textContent = '지금은 참으세요!';
     }
 
     if (p.manual && !p.eating && p.completed && p.sess) {
       var goalDoneAt = p.sess.endAt + p.total * 1000;
       var doneDate = ymd(new Date(goalDoneAt));
-      if (!state.fastDays[ui.who + '|' + doneDate]) {
+      var curFd = state.fastDays[ui.who + '|' + doneDate];
+      if (!curFd || curFd.del) {
         markFastDayDate(ui.who, doneDate, goalDoneAt);
       }
     }
@@ -508,12 +513,26 @@
   }
 
   /* ───────── 타이머 시작 / 종료 ───────── */
+  function isFastDone(who, date) {
+    var v = state.fastDays[who + '|' + date];
+    return !!(v && !v.del);
+  }
+
   function markFastDayDate(who, date, tVal) {
     var key = who + '|' + date;
-    if (!state.fastDays[key]) {
-      state.fastDays[key] = { who: who, date: date, t: tVal || Date.now() };
+    var cur = state.fastDays[key];
+    if (!cur || cur.del) {
+      state.fastDays[key] = { who: who, date: date, del: false, t: tVal || Date.now() };
       touch();
     }
+  }
+
+  function toggleFastDay(who, date) {
+    var key = who + '|' + date;
+    var done = isFastDone(who, date);
+    state.fastDays[key] = { who: who, date: date, del: done, t: Date.now() };
+    touch();
+    showToast(WHO[who].name + (done ? ' 단식 체크를 풀었어요' : ' 단식 성공으로 체크했어요'));
   }
 
   function startEating(eatHours) {
@@ -596,7 +615,7 @@
     $('#fastStreak').textContent = streak + '일 연속';
   }
   function hasFastDay(date) {
-    return WHOS.some(function (who) { return !!state.fastDays[who + '|' + date]; });
+    return WHOS.some(function (who) { return isFastDone(who, date); });
   }
 
   function compactKcal(v) {
@@ -615,7 +634,7 @@
     for (var d = 1; d <= days; d++) {
       var date = ymd(new Date(ui.viewY, ui.viewM, d));
       var lk = t[date + '|logan'] || 0, lv = t[date + '|lily'] || 0;
-      var lFast = !!state.fastDays['logan|' + date], rFast = !!state.fastDays['lily|' + date];
+      var lFast = isFastDone('logan', date), rFast = isFastDone('lily', date);
       var cls = 'cal-cell';
       if (date === TODAY) cls += ' today';
       if (date === ui.selected) cls += ' selected';
@@ -658,9 +677,9 @@
   function personFastStreak(who) {
     var now = new Date();
     var cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    if (!state.fastDays[who + '|' + ymd(cursor)]) cursor.setDate(cursor.getDate() - 1);
+    if (!isFastDone(who, ymd(cursor))) cursor.setDate(cursor.getDate() - 1);
     var n = 0;
-    while (n < 366 && state.fastDays[who + '|' + ymd(cursor)]) {
+    while (n < 366 && isFastDone(who, ymd(cursor))) {
       n++;
       cursor.setDate(cursor.getDate() - 1);
     }
@@ -680,6 +699,7 @@
       var over = total > goal;
 
       var didWorkout = workoutDone(who, ui.selected);
+      var didFast = isFastDone(who, ui.selected);
       var remainKcal = goal - total;
       var myStreak = personFastStreak(who);
       html += '<div class="pday ' + who + '">' +
@@ -690,7 +710,11 @@
             '<span class="wo-check"><svg class="ic"><use href="#i-check"></use></svg></span>' +
             '<span class="wo-label">' + (didWorkout ? '운동 완료' : '운동') + '</span>' +
           '</button>' +
-          '<span class="streak-pill">' + myStreak + '일째 단식 성공중</span>' +
+          '<button class="wo fast-chk' + (didFast ? ' done' : '') + '" type="button" data-fast="' + who + '" aria-pressed="' + (didFast ? 'true' : 'false') + '" aria-label="' + WHO[who].name + ' 단식 성공 표시">' +
+            '<span class="wo-check"><svg class="ic"><use href="#i-check"></use></svg></span>' +
+            '<span class="wo-label">단식</span>' +
+          '</button>' +
+          '<span class="streak-pill">' + myStreak + '일째</span>' +
           '<span class="pday-total">' + fmt(total) + '<small> / ' + fmt(goal) + '</small></span>' +
           '<button class="pday-plus" type="button" data-add="' + who + '" aria-label="' + WHO[who].name + ' 음식 추가">+</button>' +
         '</div>' +
@@ -1173,6 +1197,8 @@
     $('#dayDetail').addEventListener('click', function (ev) {
       var wo = ev.target.closest('[data-wo]');
       if (wo) { toggleWorkout(wo.dataset.wo); return; }
+      var fs = ev.target.closest('[data-fast]');
+      if (fs) { toggleFastDay(fs.dataset.fast, ui.selected); return; }
       var del = ev.target.closest('[data-del]');
       if (del) { deleteFood(del.dataset.del); return; }
       var add = ev.target.closest('[data-add]');
