@@ -685,11 +685,11 @@
 
   function renderDayDetail() {
     $('#dayTitle').textContent = longDate(ui.selected);
-    var html = '';
+    var cafeHtml = '';
     var menu = cafeteria && cafeteria.days && cafeteria.days[ui.selected];
     if (menu) {
       var mainOf = function (s) { return String(s || '').split(' · ')[0]; };
-      html += '<details class="cafe-card">' +
+      cafeHtml = '<details class="cafe-card">' +
         '<summary class="cafe-sum">' +
           '<div class="cafe-head"><b>스타필드 직원식당</b><span>' + esc(cafeteria.hours || '') + ' · 눌러서 반찬 보기</span></div>' +
           '<div class="cafe-grid">' +
@@ -706,6 +706,9 @@
         '</div>' +
       '</details>';
     }
+    var cafeBox = $('#cafeBox');
+    if (cafeBox) cafeBox.innerHTML = cafeHtml;
+    var html = '';
     html += '<div class="pday-grid">';
     WHOS.forEach(function (who) {
       var s = state.settings[who];

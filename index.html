@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="styles.css?v=27">
+<link rel="stylesheet" href="styles.css?v=28">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -106,13 +106,7 @@
 
     <!-- ───────── 식단 ───────── -->
     <section class="tab-panel" id="tab-food" hidden>
-      <section class="group day-group">
-        <div class="day-head">
-          <h2 id="dayTitle">11월 30일 월요일</h2>
-          <button class="add-link" id="dayAddBtn" type="button"><svg class="ic sm"><use href="#i-plus"></use></svg>추가</button>
-        </div>
-        <div id="dayDetail"></div>
-      </section>
+      <div id="cafeBox"></div>
 
       <div class="month-nav">
         <button class="chev" id="prevMonth" type="button" aria-label="이전 달">‹</button>
@@ -145,6 +139,14 @@
         <div class="weekdays"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div class="cal-grid" id="calGrid"></div>
       </div>
+
+      <section class="group day-group" style="margin-top:18px;margin-bottom:0">
+        <div class="day-head">
+          <h2 id="dayTitle">11월 30일 월요일</h2>
+          <button class="add-link" id="dayAddBtn" type="button"><svg class="ic sm"><use href="#i-plus"></use></svg>추가</button>
+        </div>
+        <div id="dayDetail"></div>
+      </section>
     </section>
 
     <!-- ───────── 물 ───────── -->
@@ -324,6 +326,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="caption center">자바스크립트를 켜 주세요.</p></noscript>
-<script src="app.js?v=27"></script>
+<script src="app.js?v=28"></script>
 </body>
 </html>
