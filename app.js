@@ -10,8 +10,8 @@
 
   var WHOS = ['logan', 'lily'];
   var WHO = {
-    logan: { name: '로건', color: '#0A84FF', eatStart: '12:00', eatEnd: '19:00', goal: 2000, waterGoal: 2000 },
-    lily: { name: '릴리', color: '#FF2D55', eatStart: '09:00', eatEnd: '19:00', goal: 1600, waterGoal: 2000 }
+    logan: { name: '로건', color: '#5B8EC9', eatStart: '12:00', eatEnd: '19:00', goal: 2000, waterGoal: 2000 },
+    lily: { name: '릴리', color: '#D9778A', eatStart: '09:00', eatEnd: '19:00', goal: 1600, waterGoal: 2000 }
   };
   var WATER_STEP = 250;
   var WATER_MAX = 20000;
