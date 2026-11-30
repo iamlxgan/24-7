@@ -841,7 +841,41 @@
     $('#waterGoalBar').style.width = (fill * 100).toFixed(1) + '%';
     $('#waterRemain').textContent = ml >= goal ? '오늘 목표를 채웠어요' : fmt(goal - ml) + ' ml 남았어요';
     $('#waterRemain').style.color = ml >= goal ? '#248A3D' : '';
-    $('#cupWater').style.transform = 'translateY(' + ((1 - fill) * 212).toFixed(1) + 'px)';
+    WHOS.forEach(function (w) {
+      var wMl = waterMl(w);
+      var wGoal = state.settings[w].waterGoal || WHO[w].waterGoal;
+      var wFill = wGoal > 0 ? Math.min(1, wMl / wGoal) : 0;
+      var cap = w === 'logan' ? 'Logan' : 'Lily';
+      var wrap = $('#brickWrap' + cap);
+      if (wrap) {
+        wrap.style.setProperty('--bx', (1 + wFill * 0.18).toFixed(3));
+        wrap.style.setProperty('--by', (1 - wFill * 0.03).toFixed(3));
+        wrap.style.setProperty('--bs', (wFill > 0 ? 0.38 + wFill * 0.78 : 0).toFixed(3));
+        wrap.style.setProperty('--bo', (wFill > 0 ? 0.45 + wFill * 0.5 : 0).toFixed(3));
+      }
+      var mlEl = $('#brickMl' + cap);
+      if (mlEl) mlEl.textContent = fmt(wMl) + ' ml';
+      var fullEl = $('#brickFull' + cap);
+      if (fullEl) fullEl.hidden = !(wGoal > 0 && wMl >= wGoal);
+      var card = document.querySelector('.brick-char[data-brick="' + w + '"]');
+      if (card) card.classList.toggle('active', w === who);
+    });
+    var cups = Math.round(ml / WATER_STEP);
+    var goalCups = Math.max(1, Math.round(goal / WATER_STEP));
+    var wStreak = 0;
+    var cur = new Date();
+    var chkDate = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate());
+    if ((state.water[who + '|' + ymd(chkDate)] && state.water[who + '|' + ymd(chkDate)].ml || 0) < goal) {
+      chkDate.setDate(chkDate.getDate() - 1);
+    }
+    while (wStreak < 366) {
+      var rec = state.water[who + '|' + ymd(chkDate)];
+      if (!rec || rec.ml < goal) break;
+      wStreak++;
+      chkDate.setDate(chkDate.getDate() - 1);
+    }
+    var stEl = $('#waterStreak');
+    if (stEl) stEl.textContent = '오늘 ' + cups + ' / ' + goalCups + '잔 · 2L 연속 ' + wStreak + '일째';
     $('#waterMinus').disabled = ml <= 0;
     renderWaterBoth();
   }
@@ -1172,6 +1206,13 @@
 
     $('#waterPlus').addEventListener('click', function () { addWater(WATER_STEP); });
     $('#waterMinus').addEventListener('click', function () { addWater(-WATER_STEP); });
+    var bp = $('#brickPair');
+    if (bp) bp.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-brick]');
+      if (!b) return;
+      ui.who = b.dataset.brick;
+      renderPersonSwitch(); renderHero(); renderWater();
+    });
 
     $('#presetRow').addEventListener('click', function (ev) {
       var b = ev.target.closest('button[data-eat]');

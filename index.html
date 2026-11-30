@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="styles.css?v=30">
+<link rel="stylesheet" href="styles.css?v=31">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -157,26 +157,23 @@
       <p class="people-status water-status" id="waterBothStatus"><b class="ps-logan">로건</b> 0 ml · <b class="ps-lily">릴리</b> 0 ml</p>
 
       <section class="water-screen">
-        <div class="cup-stage">
-          <span class="cup-glow" aria-hidden="true"></span>
-          <svg class="big-cup" viewBox="0 0 200 250" aria-hidden="true">
-            <defs>
-              <linearGradient id="cupWaterGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#9BE3FF"/><stop offset=".55" stop-color="#5ECBF5"/><stop offset="1" stop-color="#32ADE6"/>
-              </linearGradient>
-              <clipPath id="cupClip"><path d="M32 38H168L155 206a14 14 0 0 1-14 13H59a14 14 0 0 1-14-13Z"/></clipPath>
-            </defs>
-            <g clip-path="url(#cupClip)">
-              <g class="cup-water" id="cupWater">
-                <path class="cup-wave" d="M-80 8q20 -9 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V250H-80Z" fill="url(#cupWaterGrad)"/>
-                <circle class="cup-bubble b1" cx="76" cy="96" r="4" fill="#fff" opacity=".5"/>
-                <circle class="cup-bubble b2" cx="120" cy="130" r="3" fill="#fff" opacity=".4"/>
-                <circle class="cup-bubble b3" cx="98" cy="168" r="5" fill="#fff" opacity=".3"/>
-              </g>
-            </g>
-            <path d="M32 38H168L155 206a14 14 0 0 1-14 13H59a14 14 0 0 1-14-13Z" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round"/>
-            <path d="M50 58c4 3 8 3 12 0" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" opacity=".22"/>
-          </svg>
+        <div class="brick-pair" id="brickPair">
+          <button class="brick-char active" data-brick="logan" type="button" aria-label="로건 물 캐릭터">
+            <span class="brick-full" id="brickFullLogan" hidden>💧✨</span>
+            <div class="brick-wrap" id="brickWrapLogan">
+              <img src="icons/brick-logan.png?v=1" alt="로건 레고 캐릭터">
+              <span class="brick-belly" aria-hidden="true"></span>
+            </div>
+            <span class="brick-name">로건 <em id="brickMlLogan">0 ml</em></span>
+          </button>
+          <button class="brick-char" data-brick="lily" type="button" aria-label="릴리 물 캐릭터">
+            <span class="brick-full" id="brickFullLily" hidden>💧✨</span>
+            <div class="brick-wrap" id="brickWrapLily">
+              <img src="icons/brick-lily.png?v=1" alt="릴리 레고 캐릭터">
+              <span class="brick-belly" aria-hidden="true"></span>
+            </div>
+            <span class="brick-name">릴리 <em id="brickMlLily">0 ml</em></span>
+          </button>
         </div>
 
         <div class="water-readout">
@@ -186,6 +183,7 @@
             <span class="water-pct" id="waterPct">0%</span>
             <span class="water-remain" id="waterRemain">2,000 ml 남았어요</span>
           </div>
+          <div class="water-streak" id="waterStreak">오늘 0 / 8잔 · 2L 연속 0일째</div>
         </div>
 
         <button class="water-add" id="waterPlus" type="button">
@@ -325,6 +323,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="caption center">자바스크립트를 켜 주세요.</p></noscript>
-<script src="app.js?v=30"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>

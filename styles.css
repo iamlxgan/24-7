@@ -169,25 +169,25 @@ svg{display:block}
   display:flex;flex-direction:column;align-items:center;
   box-shadow:0 1px 2px rgba(0,0,0,.04);
 }
-.cup-stage{position:relative;width:min(50vw,178px);display:flex;justify-content:center}
-.cup-glow{
-  position:absolute;left:50%;bottom:-4%;transform:translateX(-50%);
-  width:150%;height:62%;border-radius:50%;
-  background:radial-gradient(circle at 50% 55%,rgba(50,173,230,.20),rgba(50,173,230,0) 70%);
-  pointer-events:none;
+.brick-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:310px;margin:2px 0 4px}
+.brick-char{position:relative;display:flex;flex-direction:column;align-items:center;padding:10px 6px 8px;border-radius:18px;background:#F7F7FA;border:1.5px solid transparent;transition:background .2s,border-color .2s,box-shadow .2s}
+.brick-char.active{background:#fff;border-color:var(--person);box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.brick-full{position:absolute;top:6px;right:8px;font-size:13px;animation:popIn .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+.brick-wrap{position:relative;width:108px;height:152px;display:flex;align-items:center;justify-content:center}
+.brick-wrap img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transform-origin:50% 56%;transform:scaleX(var(--bx,1)) scaleY(var(--by,1));transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.brick-belly{
+  position:absolute;left:50%;top:53%;width:44px;height:36px;
+  transform:translate(-50%,-50%) scale(var(--bs,0));
+  border-radius:50%;
+  background:radial-gradient(circle at 38% 35%,rgba(155,227,255,.78),rgba(50,173,230,.58));
+  box-shadow:inset 0 -3px 6px rgba(27,141,196,.28),0 2px 8px rgba(50,173,230,.22);
+  opacity:var(--bo,0);pointer-events:none;
+  transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .3s;
 }
-.big-cup{position:relative;width:100%;height:auto;color:#3A3A3C}
-.cup-water{transform:translateY(212px);transition:transform .8s cubic-bezier(.22,.85,.24,1)}
-.cup-wave{animation:waveDrift 3.4s linear infinite}
-@keyframes waveDrift{from{transform:translateX(0)}to{transform:translateX(-40px)}}
-.cup-bubble{animation:bubbleUp 4.6s ease-in infinite}
-.cup-bubble.b2{animation-duration:5.6s;animation-delay:1.2s}
-.cup-bubble.b3{animation-duration:6.6s;animation-delay:2.4s}
-@keyframes bubbleUp{
-  0%{transform:translateY(0);opacity:0}
-  18%{opacity:.55}
-  100%{transform:translateY(-78px);opacity:0}
-}
+.brick-name{margin-top:4px;font-size:12px;font-weight:700;color:var(--ink)}
+.brick-name em{font-style:normal;font-weight:600;color:var(--gray);margin-left:3px;font-variant-numeric:tabular-nums}
+.water-streak{margin-top:8px;padding:4px 10px;border-radius:999px;background:#F2F7FC;color:var(--blue);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
 .water-readout{width:100%;display:flex;flex-direction:column;align-items:center;margin-top:10px}
 .water-amount{display:flex;align-items:baseline;justify-content:center;gap:6px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .water-amount b{font-size:40px;font-weight:700;line-height:1.05}
