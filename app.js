@@ -595,12 +595,19 @@
     for (var d = 1; d <= days; d++) {
       var date = ymd(new Date(ui.viewY, ui.viewM, d));
       var lk = t[date + '|logan'] || 0, lv = t[date + '|lily'] || 0;
+      var lFast = !!state.fastDays['logan|' + date], rFast = !!state.fastDays['lily|' + date];
       var cls = 'cal-cell';
       if (date === TODAY) cls += ' today';
       if (date === ui.selected) cls += ' selected';
+      if (lFast && rFast) cls += ' fast-both';
+      var fastBadge = '';
+      if (lFast && rFast) fastBadge = '<span class="cal-fast both" aria-label="둘 다 단식 성공">✓✓</span>';
+      else if (lFast) fastBadge = '<span class="cal-fast logan" aria-label="로건 단식 성공">✓</span>';
+      else if (rFast) fastBadge = '<span class="cal-fast lily" aria-label="릴리 단식 성공">✓</span>';
       var wo = WHOS.filter(function (who) { return workoutDone(who, date); })
         .map(function (who) { return '<i class="wo-dot ' + who + '"></i>'; }).join('');
       html += '<button type="button" class="' + cls + '" data-date="' + date + '">' +
+        fastBadge +
         '<span class="cal-num">' + d + '</span>' +
         (lk ? '<span class="cal-k logan">' + compactKcal(lk) + '</span>' : '') +
         (lv ? '<span class="cal-k lily">' + compactKcal(lv) + '</span>' : '') +
