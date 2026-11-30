@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -24,6 +24,7 @@
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.2v13.6M5.2 12h13.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.4 6.4l11.2 11.2M17.6 6.4L6.4 17.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.6l4.2 4.2 8.8-9.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.2s6.1 6.5 6.1 10.4a6.1 6.1 0 1 1-12.2 0C5.9 9.7 12 3.2 12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9.4a6 6 0 1 0-12 0c0 4.2-1.6 5.4-1.6 5.4h15.2S18 13.6 18 9.4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.2 18.4a2 2 0 0 0 3.6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
 </svg>
 
@@ -89,6 +90,24 @@
 
         <button class="primary" id="timerBtn" type="button">식사 시작</button>
         <p class="caption" id="timerCaption">지금 시작하면 19:36에 종료돼요</p>
+      </section>
+
+      <section class="group water-group">
+        <div class="card water-card">
+          <div class="water-head">
+            <span class="water-title"><svg class="ic"><use href="#i-drop"></use></svg>물 마시기</span>
+            <span class="water-amount"><b id="waterMl">0</b><em>ml</em></span>
+          </div>
+          <div class="water-bar"><i id="waterBar"></i></div>
+          <div class="water-meta">
+            <span><b id="waterWhoText" class="w-who logan">로건</b> · <span id="waterGoalText">목표 2,000 ml</span></span>
+            <span id="waterPct">0%</span>
+          </div>
+          <div class="water-btns">
+            <button class="minus" id="waterMinus" type="button" aria-label="250ml 되돌리기" disabled>−250</button>
+            <button class="plus" id="waterPlus" type="button">+250 ml</button>
+          </div>
+        </div>
       </section>
 
       <section class="group">
@@ -215,10 +234,16 @@
     <button class="sheet-close" id="settingsClose" type="button" aria-label="닫기"><svg class="ic sm"><use href="#i-x"></use></svg></button>
   </div>
 
-  <h3 class="sub-title">하루 목표</h3>
+  <h3 class="sub-title">하루 칼로리 목표</h3>
   <div class="card rows tight">
     <label class="row"><span><i class="who-dot logan"></i> 로건</span><input type="number" id="goalLogan" inputmode="numeric" min="500" max="6000" step="50"><em>kcal</em></label>
     <label class="row"><span><i class="who-dot lily"></i> 릴리</span><input type="number" id="goalLily" inputmode="numeric" min="500" max="6000" step="50"><em>kcal</em></label>
+  </div>
+
+  <h3 class="sub-title">하루 물 목표</h3>
+  <div class="card rows tight">
+    <label class="row"><span><i class="who-dot logan"></i> 로건</span><input type="number" id="waterGoalLogan" inputmode="numeric" min="500" max="5000" step="100"><em>ml</em></label>
+    <label class="row"><span><i class="who-dot lily"></i> 릴리</span><input type="number" id="waterGoalLily" inputmode="numeric" min="500" max="5000" step="100"><em>ml</em></label>
   </div>
   <button class="primary" id="saveGoals" type="button">저장</button>
 
@@ -238,6 +263,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="caption center">자바스크립트를 켜 주세요.</p></noscript>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

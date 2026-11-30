@@ -10,9 +10,11 @@
 
   var WHOS = ['logan', 'lily'];
   var WHO = {
-    logan: { name: '로건', color: '#0A84FF', eatStart: '12:00', eatEnd: '19:00', goal: 2000 },
-    lily: { name: '릴리', color: '#FF2D55', eatStart: '09:00', eatEnd: '19:00', goal: 1600 }
+    logan: { name: '로건', color: '#0A84FF', eatStart: '12:00', eatEnd: '19:00', goal: 2000, waterGoal: 2000 },
+    lily: { name: '릴리', color: '#FF2D55', eatStart: '09:00', eatEnd: '19:00', goal: 1600, waterGoal: 2000 }
   };
+  var WATER_STEP = 250;
+  var WATER_MAX = 20000;
   var MEALS = [
     { id: 'breakfast', label: '아침' },
     { id: 'lunch', label: '점심' },
@@ -66,7 +68,7 @@
       ui.viewY = now.getFullYear(); ui.viewM = now.getMonth();
     }
     $('#sheetDate').max = TODAY;
-    renderCalendar(); renderStats(); renderTodayCard(); renderDayDetail();
+    renderCalendar(); renderStats(); renderTodayCard(); renderDayDetail(); renderWater();
   }
 
   /* ───────── 데이터 ───────── */
@@ -76,12 +78,13 @@
       schema: 2,
       updatedAt: 0,
       settings: {
-        logan: { eatStart: WHO.logan.eatStart, eatEnd: WHO.logan.eatEnd, goal: WHO.logan.goal, t: 0 },
-        lily: { eatStart: WHO.lily.eatStart, eatEnd: WHO.lily.eatEnd, goal: WHO.lily.goal, t: 0 }
+        logan: { eatStart: WHO.logan.eatStart, eatEnd: WHO.logan.eatEnd, goal: WHO.logan.goal, waterGoal: WHO.logan.waterGoal, t: 0 },
+        lily: { eatStart: WHO.lily.eatStart, eatEnd: WHO.lily.eatEnd, goal: WHO.lily.goal, waterGoal: WHO.lily.waterGoal, t: 0 }
       },
       sessions: { logan: defSession(), lily: defSession() },
       fastDays: {},
-      entries: {}
+      entries: {},
+      water: {}
     };
   }
 
@@ -97,6 +100,7 @@
           eatStart: validTime(s.eatStart) ? s.eatStart : WHO[who].eatStart,
           eatEnd: validTime(s.eatEnd) ? s.eatEnd : WHO[who].eatEnd,
           goal: clampNum(s.goal, 800, 5000, WHO[who].goal),
+          waterGoal: clampNum(s.waterGoal, 500, 5000, WHO[who].waterGoal),
           t: Number(s.t) || 0
         };
       });
@@ -136,6 +140,16 @@
           at: Number(e.at) || 0,
           del: !!e.del
         };
+      });
+    }
+    if (doc.water && typeof doc.water === 'object') {
+      Object.keys(doc.water).forEach(function (key) {
+        var w = doc.water[key];
+        if (!w || typeof w !== 'object') return;
+        var p = String(key).split('|');
+        if (p.length !== 2 || WHOS.indexOf(p[0]) < 0) return;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(p[1])) return;
+        d.water[p[0] + '|' + p[1]] = { ml: clampNum(w.ml, 0, WATER_MAX, 0), t: Number(w.t) || 0 };
       });
     }
     return d;
@@ -639,14 +653,21 @@
       eatStart: patch.eatStart || s.eatStart,
       eatEnd: patch.eatEnd || s.eatEnd,
       goal: patch.goal !== undefined ? patch.goal : s.goal,
+      waterGoal: patch.waterGoal !== undefined ? patch.waterGoal : s.waterGoal,
       t: Date.now()
     };
     touch();
   }
-  function updateGoals(loganGoal, lilyGoal) {
+  function updateGoals(loganGoal, lilyGoal, loganWater, lilyWater) {
     var now = Date.now();
-    state.settings.logan = { eatStart: state.settings.logan.eatStart, eatEnd: state.settings.logan.eatEnd, goal: loganGoal, t: now };
-    state.settings.lily = { eatStart: state.settings.lily.eatStart, eatEnd: state.settings.lily.eatEnd, goal: lilyGoal, t: now };
+    state.settings.logan = {
+      eatStart: state.settings.logan.eatStart, eatEnd: state.settings.logan.eatEnd,
+      goal: loganGoal, waterGoal: loganWater, t: now
+    };
+    state.settings.lily = {
+      eatStart: state.settings.lily.eatStart, eatEnd: state.settings.lily.eatEnd,
+      goal: lilyGoal, waterGoal: lilyWater, t: now
+    };
     touch();
   }
   function touch() {
@@ -668,6 +689,41 @@
     ui.viewY = d.getFullYear(); ui.viewM = d.getMonth();
     touch();
     return id;
+  }
+
+  /* ───────── 물 마시기 ───────── */
+  function waterMl(who, date) {
+    var w = state.water[who + '|' + (date || TODAY)];
+    return w ? Math.max(0, Math.round(w.ml || 0)) : 0;
+  }
+  function addWater(delta) {
+    var who = ui.who;
+    var key = who + '|' + TODAY;
+    var cur = waterMl(who);
+    var next = Math.max(0, Math.min(WATER_MAX, cur + delta));
+    if (next === cur) {
+      showToast(delta > 0 ? '한 번에 ' + fmt(WATER_MAX) + 'ml까지 기록할 수 있어요' : '오늘 기록이 0 ml예요');
+      return;
+    }
+    state.water[key] = { ml: next, t: Date.now() };
+    touch();
+    showToast(WHO[who].name + ' · 물 ' + (delta > 0 ? '+' : '−') + Math.abs(delta) + 'ml · 오늘 ' + fmt(next) + ' ml');
+  }
+  function renderWater() {
+    var who = ui.who;
+    var ml = waterMl(who);
+    var goal = state.settings[who].waterGoal || WHO[who].waterGoal;
+    var pct = goal > 0 ? ml / goal * 100 : 0;
+    $('#waterMl').textContent = fmt(ml);
+    $('#waterGoalText').textContent = '목표 ' + fmt(goal) + ' ml';
+    $('#waterPct').textContent = Math.round(pct) + '%';
+    var bar = $('#waterBar');
+    bar.style.width = Math.min(100, pct) + '%';
+    bar.classList.toggle('full', ml >= goal);
+    var whoLabel = $('#waterWhoText');
+    whoLabel.textContent = WHO[who].name;
+    whoLabel.className = 'w-who ' + who;
+    $('#waterMinus').disabled = ml <= 0;
   }
 
   function deleteFood(id) {
@@ -779,7 +835,7 @@
     var out = {
       schema: 2,
       updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0),
-      settings: {}, sessions: {}, fastDays: {}, entries: {}
+      settings: {}, sessions: {}, fastDays: {}, entries: {}, water: {}
     };
     WHOS.forEach(function (who) {
       out.settings[who] = ((b.settings[who].t || 0) > (a.settings[who].t || 0)) ? b.settings[who] : a.settings[who];
@@ -798,6 +854,13 @@
     Object.keys(ids).forEach(function (id) {
       var x = a.entries[id], y = b.entries[id];
       out.entries[id] = !x ? y : (!y ? x : ((y.at || 0) > (x.at || 0) ? y : x));
+    });
+    var wks = {};
+    Object.keys(a.water).forEach(function (k) { wks[k] = 1; });
+    Object.keys(b.water).forEach(function (k) { wks[k] = 1; });
+    Object.keys(wks).forEach(function (k) {
+      var x = a.water[k], y = b.water[k];
+      out.water[k] = !x ? y : (!y ? x : ((y.t || 0) > (x.t || 0) ? y : x));
     });
     return out;
   }
@@ -818,6 +881,11 @@
     for (var k = 0; k < ids.length; k++) {
       var a = m.entries[ids[k]], b = r.entries[ids[k]];
       if (!b || (a.at || 0) > (b.at || 0)) return true;
+    }
+    var wks = Object.keys(m.water);
+    for (var w = 0; w < wks.length; w++) {
+      var mw = m.water[wks[w]], rw = r.water[wks[w]];
+      if (!rw || (mw.ml || 0) !== (rw.ml || 0) || (mw.t || 0) > (rw.t || 0)) return true;
     }
     return false;
   }
@@ -894,6 +962,7 @@
     renderPersonSwitch();
     renderHero();
     renderSettings();
+    renderWater();
     updateNotifyRow();
     renderCalendar();
     renderStats();
@@ -923,6 +992,7 @@
         renderPersonSwitch();
         renderHero();
         renderSettings();
+        renderWater();
       });
     });
 
@@ -935,6 +1005,9 @@
       if (p.eating && p.manual) startFasting();
       else startEating();
     });
+
+    $('#waterPlus').addEventListener('click', function () { addWater(WATER_STEP); });
+    $('#waterMinus').addEventListener('click', function () { addWater(-WATER_STEP); });
 
     $('#presetRow').addEventListener('click', function (ev) {
       var b = ev.target.closest('button[data-eat]');
@@ -1032,6 +1105,8 @@
     $('#settingsBtn').addEventListener('click', function () {
       $('#goalLogan').value = state.settings.logan.goal;
       $('#goalLily').value = state.settings.lily.goal;
+      $('#waterGoalLogan').value = state.settings.logan.waterGoal;
+      $('#waterGoalLily').value = state.settings.lily.waterGoal;
       renderLastSync();
       setSync(lastSync ? 'ok' : 'syncing');
       openSheet($('#settingsSheet'), $('#settingsBackdrop'));
@@ -1042,8 +1117,10 @@
     $('#saveGoals').addEventListener('click', function () {
       var lg = clampNum($('#goalLogan').value, 800, 5000, state.settings.logan.goal);
       var ly = clampNum($('#goalLily').value, 800, 5000, state.settings.lily.goal);
-      updateGoals(lg, ly);
-      showToast('목표 칼로리를 저장했어요');
+      var wl = clampNum($('#waterGoalLogan').value, 500, 5000, state.settings.logan.waterGoal);
+      var wy = clampNum($('#waterGoalLily').value, 500, 5000, state.settings.lily.waterGoal);
+      updateGoals(lg, ly, wl, wy);
+      showToast('하루 목표를 저장했어요');
       closeSheet($('#settingsSheet'), $('#settingsBackdrop'));
     });
 

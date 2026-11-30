@@ -155,8 +155,40 @@ svg{display:block}
 .caption.center{text-align:center}
 .hero .caption{margin-top:9px}
 
+/* ── water ── */
+.water-group{margin-top:12px}
+.water-card{padding:13px 16px 14px}
+.water-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.water-title{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#6D6D72;letter-spacing:-.01em}
+.water-title .ic{width:16px;height:16px;color:#32ADE6}
+.water-amount{display:flex;align-items:baseline;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.water-amount b{font-size:22px;font-weight:700;line-height:1.1}
+.water-amount em{font-style:normal;font-size:12px;font-weight:600;color:var(--gray);margin-left:3px}
+.water-bar{height:6px;border-radius:99px;background:#F2F2F7;margin-top:9px;overflow:hidden}
+.water-bar i{display:block;height:100%;width:0;border-radius:99px;background:#32ADE6;transition:width .35s ease}
+.water-bar i.full{background:var(--green)}
+.water-meta{display:flex;align-items:center;justify-content:space-between;margin-top:7px;font-size:11.5px;color:var(--gray);font-variant-numeric:tabular-nums}
+.water-meta .w-who{font-weight:600}
+.water-meta .w-who.logan{color:var(--blue)}
+.water-meta .w-who.lily{color:var(--pink)}
+.water-btns{display:flex;gap:8px;margin-top:11px}
+.water-btns .minus{
+  width:66px;height:42px;border-radius:12px;background:#F2F2F7;color:var(--ink2);
+  font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;
+  transition:opacity .15s,transform .12s;
+}
+.water-btns .minus:disabled{opacity:.35}
+.water-btns .minus:active:not(:disabled){transform:scale(.97)}
+.water-btns .plus{
+  flex:1;height:42px;border-radius:12px;background:var(--person);color:#fff;
+  font-size:15px;font-weight:600;letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;transition:transform .12s,opacity .15s;
+}
+.water-btns .plus:active{transform:scale(.985);opacity:.9}
+
 /* ── groups ── */
-.group{margin-top:26px}
+.group{margin-top:24px}
+.group.water-group{margin-top:12px}
 .group-title{font-size:13px;font-weight:600;color:#6D6D72;margin:0 4px 8px;letter-spacing:-.01em}
 .card{background:var(--card);border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .rows{padding:0 16px}
