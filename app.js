@@ -738,7 +738,7 @@
           '</button>' +
         '</div>' +
         '<div class="pday-remain' + (over ? ' over' : '') + '">' +
-          (over ? '<b>' + fmt(total - goal) + '</b> 초과' : '<b>' + fmt(remainKcal) + '</b> 남음') +
+          '<span>' + (over ? '<b>' + fmt(total - goal) + '</b><small class="kcal-u"> kcal</small> 초과' : '<b>' + fmt(remainKcal) + '</b><small class="kcal-u"> kcal</small> 남음') + '</span>' +
           '<span class="pday-sub">' + fmt(total) + '/' + fmt(goal) + '</span>' +
         '</div>' +
         '<div class="goal-bar' + (over ? ' over' : '') + '"><i style="width:' + Math.min(100, total / goal * 100) + '%"></i></div>';
