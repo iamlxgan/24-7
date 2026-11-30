@@ -950,12 +950,14 @@
     });
   }
 
-  function estCafeKcal(name) {
-    if (/샐러드/.test(name)) return 360;
-    if (/샌드|랩|모닝롤|에그마요/.test(name)) return 410;
-    if (/돈까스|치킨까스|스파게티|찜닭|부대찌개|보쌈/.test(name)) return 740;
-    if (/카레|덮밥|비빔밥|알밥|오므라이스|두루치기|불고기/.test(name)) return 680;
-    return 650;
+  function estCafeKcal(name, isSet) {
+    if (!isSet) {
+      if (/샐러드/.test(name)) return 380;
+      return 430;
+    }
+    if (/돈까스|치킨까스|보쌈|부대찌개|찜닭|스파게티/.test(name)) return 880;
+    if (/카레|불고기|두루치기|샤브|비빔밥|오므라이스|덮밥/.test(name)) return 820;
+    return 780;
   }
 
   function buildQuickGrid() {
@@ -964,9 +966,20 @@
     if (menu) {
       var mainOf = function (s) { return String(s || '').split(' · ')[0].trim(); };
       var sdParts = String(menu.sd || '').split('/').map(function (x) { return x.trim(); }).filter(Boolean);
-      var cafeItems = [mainOf(menu.l1), mainOf(menu.l2), mainOf(menu.dn)].concat(sdParts).filter(Boolean);
-      html += cafeItems.map(function (nm) {
-        var kc = estCafeKcal(nm);
+      var sets = [
+        { tag: '중식1', nm: mainOf(menu.l1) },
+        { tag: '중식2', nm: mainOf(menu.l2) },
+        { tag: '석식', nm: mainOf(menu.dn) }
+      ].filter(function (x) { return x.nm; });
+      html += sets.map(function (s) {
+        var kc = estCafeKcal(s.nm, true);
+        var fullName = s.nm + ' 정식';
+        return '<button type="button" class="q-cafe" data-cn="' + esc(fullName) + '" data-ck="' + kc + '">' +
+          '<span class="q-name"><em>' + s.tag + '</em>' + esc(fullName) + '</span>' +
+          '<span class="q-kcal">' + kc + '</span></button>';
+      }).join('');
+      html += sdParts.map(function (nm) {
+        var kc = estCafeKcal(nm, false);
         return '<button type="button" class="q-cafe" data-cn="' + esc(nm) + '" data-ck="' + kc + '">' +
           '<span class="q-name"><em>직식</em>' + esc(nm) + '</span>' +
           '<span class="q-kcal">' + kc + '</span></button>';
