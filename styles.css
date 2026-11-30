@@ -110,7 +110,7 @@ svg{display:block}
 .state-pill.eating{background:#E7F8EC;color:#21883B}
 .state-pill.eating i{background:var(--green)}
 
-.ring-wrap{position:relative;width:min(64vw,230px);margin:6px auto 0}
+.ring-wrap{position:relative;width:min(68vw,252px);margin:6px auto 0}
 .ring{width:100%;height:auto}
 .ring-track{fill:none;stroke:#EFEFF4;stroke-width:14}
 .ring-progress{
@@ -257,10 +257,9 @@ svg{display:block}
 }
 .chips button.active{color:var(--person);box-shadow:0 0 0 1.6px var(--person) inset}
 
-.rate-row{display:flex;align-items:center;gap:10px;margin:0 0 10px}
-.rate-label{font-size:12px;font-weight:500;color:var(--gray);flex:none;letter-spacing:-.01em}
-.rate-row .chips{flex:1;margin-top:0}
-.rate-row .chips button{height:34px;background:rgba(255,255,255,.78)}
+.rate-row{margin:0 0 10px}
+.rate-row .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:0}
+.rate-row .chips button{height:35px;background:rgba(255,255,255,.78)}
 
 /* ── food tab ── */
 .month-nav{display:flex;align-items:center;justify-content:space-between;padding:0 2px 12px}
@@ -462,7 +461,7 @@ svg{display:block}
   .people-status{margin:4px 0 8px}
   .rate-row{margin-bottom:8px}
   .hero{padding:10px 14px 10px}
-  .ring-wrap{width:min(52vw,164px);margin-top:4px}
+  .ring-wrap{width:min(58vw,196px);margin-top:4px}
   .countdown{font-size:clamp(28px,7.6vw,34px)}
   .hero-title{font-size:18px;margin-top:7px}
   .hero-sub{font-size:12px}
