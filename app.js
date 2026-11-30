@@ -609,8 +609,6 @@
       html += '<button type="button" class="' + cls + '" data-date="' + date + '">' +
         fastBadge +
         '<span class="cal-num">' + d + '</span>' +
-        (lk ? '<span class="cal-k logan">' + compactKcal(lk) + '</span>' : '') +
-        (lv ? '<span class="cal-k lily">' + compactKcal(lv) + '</span>' : '') +
         (wo ? '<span class="cal-wo">' + wo + '</span>' : '') +
         '</button>';
     }
