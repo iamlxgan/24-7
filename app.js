@@ -285,10 +285,10 @@
 
   function bodyState(elapsedSec) {
     var h = elapsedSec / 3600;
-    if (h < 3) return { label: '소화 중', burn: false };
-    if (h < 12) return { label: '혈당 안정기', burn: false };
-    if (h < 16) return { label: '지방 연소 시작', burn: true };
-    return { label: '지방 연소 구간', burn: true };
+    if (h < 3) return { label: '지금은 소화 중', burn: false };
+    if (h < 12) return { label: '지금은 혈당 안정 중', burn: false };
+    if (h < 16) return { label: '지금은 지방이 타는 중', burn: true };
+    return { label: '지금은 집중 지방 연소 중', burn: true };
   }
 
   /* ───────── 단식 화면 ───────── */
