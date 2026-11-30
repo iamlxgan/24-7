@@ -185,6 +185,8 @@ svg{display:block}
 .brick-name{margin-top:4px;font-size:12px;font-weight:700;color:var(--ink)}
 .brick-name em{font-style:normal;font-weight:600;color:var(--gray);margin-left:3px;font-variant-numeric:tabular-nums}
 .water-streak{margin-top:8px;padding:4px 10px;border-radius:999px;background:#F2F7FC;color:var(--blue);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.q-cafe{background:#F2F7FC;border-color:#DCE8F5}
+.q-cafe .q-name em{font-style:normal;font-size:10px;font-weight:700;color:var(--blue);margin-right:4px}
 .water-readout{width:100%;display:flex;flex-direction:column;align-items:center;margin-top:10px}
 .water-amount{display:flex;align-items:baseline;justify-content:center;gap:6px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .water-amount b{font-size:40px;font-weight:700;line-height:1.05}

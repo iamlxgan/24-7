@@ -947,14 +947,37 @@
     document.querySelectorAll('#sheetMeal button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.meal === ui.sheetMeal);
     });
+    buildQuickGrid();
+  }
+
+  function estCafeKcal(name) {
+    if (/샐러드/.test(name)) return 360;
+    if (/샌드|랩|모닝롤|에그마요/.test(name)) return 410;
+    if (/돈까스|치킨까스|스파게티|찜닭|부대찌개|보쌈/.test(name)) return 740;
+    if (/카레|덮밥|비빔밥|알밥|오므라이스|두루치기|불고기/.test(name)) return 680;
+    return 650;
   }
 
   function buildQuickGrid() {
-    $('#quickGrid').innerHTML = QUICK.map(function (q, i) {
+    var html = '';
+    var menu = cafeteria && cafeteria.days && cafeteria.days[ui.sheetDate];
+    if (menu) {
+      var mainOf = function (s) { return String(s || '').split(' · ')[0].trim(); };
+      var sdParts = String(menu.sd || '').split('/').map(function (x) { return x.trim(); }).filter(Boolean);
+      var cafeItems = [mainOf(menu.l1), mainOf(menu.l2), mainOf(menu.dn)].concat(sdParts).filter(Boolean);
+      html += cafeItems.map(function (nm) {
+        var kc = estCafeKcal(nm);
+        return '<button type="button" class="q-cafe" data-cn="' + esc(nm) + '" data-ck="' + kc + '">' +
+          '<span class="q-name"><em>직식</em>' + esc(nm) + '</span>' +
+          '<span class="q-kcal">' + kc + '</span></button>';
+      }).join('');
+    }
+    html += QUICK.map(function (q, i) {
       return '<button type="button" data-q="' + i + '">' +
         '<span class="q-name">' + esc(q.name) + '</span>' +
         '<span class="q-kcal">' + q.kcal + '</span></button>';
     }).join('');
+    $('#quickGrid').innerHTML = html;
   }
 
   function addQuickFood(i) {
@@ -1286,10 +1309,16 @@
       renderAddSheet();
     });
     $('#sheetDate').addEventListener('change', function () {
-      if ($('#sheetDate').value) ui.sheetDate = $('#sheetDate').value;
+      if ($('#sheetDate').value) { ui.sheetDate = $('#sheetDate').value; buildQuickGrid(); }
     });
 
     $('#quickGrid').addEventListener('click', function (ev) {
+      var c = ev.target.closest('[data-cn]');
+      if (c) {
+        addFood(ui.sheetWho, ui.sheetDate, ui.sheetMeal, c.dataset.cn, Number(c.dataset.ck));
+        closeSheet($('#addSheet'), $('#addBackdrop'));
+        return;
+      }
       var b = ev.target.closest('[data-q]');
       if (!b) return;
       addQuickFood(Number(b.dataset.q));
