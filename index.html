@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리 단식</title>
+<meta name="description" content="로건과 릴리의 단식 타이머와 식단·칼로리 달력.">
+<meta name="theme-color" content="#F2F2F7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="우리 단식">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.6v4.7l3 1.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.2" y="5.2" width="17.6" height="15.6" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.2 10h17.6M8 2.8v4.4M16 2.8v4.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M19.2 13.4a7.5 7.5 0 0 0 0-2.8l2-1.5-2-3.4-2.3 1a7.4 7.4 0 0 0-2.4-1.4L14.2 3H9.8l-.3 2.3A7.4 7.4 0 0 0 7.1 6.7l-2.3-1-2 3.4 2 1.5a7.5 7.5 0 0 0 0 2.8l-2 1.5 2 3.4 2.3-1a7.4 7.4 0 0 0 2.4 1.4l.3 2.3h4.4l.3-2.3a7.4 7.4 0 0 0 2.4-1.4l2.3 1 2-3.4-2-1.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.2v13.6M5.2 12h13.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.4 6.4l11.2 11.2M17.6 6.4L6.4 17.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.6l4.2 4.2 8.8-9.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9.4a6 6 0 1 0-12 0c0 4.2-1.6 5.4-1.6 5.4h15.2S18 13.6 18 9.4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.2 18.4a2 2 0 0 0 3.6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="nav">
+    <div class="nav-row">
+      <div class="brand">
+        <img src="icons/icon-180.png" alt="" width="28" height="28">
+        <span>우리 단식</span>
+      </div>
+      <div class="nav-actions">
+        <button class="sync" id="syncChip" type="button" aria-label="동기화 상태">
+          <i class="sync-dot" id="syncDot"></i><span id="syncText">연결 중</span>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="설정">
+          <svg class="ic"><use href="#i-gear"></use></svg>
+        </button>
+      </div>
+    </div>
+    <h1 class="large-title" id="pageTitle">단식</h1>
+  </header>
+
+  <main>
+    <div class="done-banner" id="doneBanner" hidden>
+      <span class="done-icon"><svg class="ic"><use href="#i-check"></use></svg></span>
+      <div class="done-text">
+        <b id="doneTitle">식사 시간이 끝났어요</b>
+        <span>이제 단식 시간이에요.</span>
+      </div>
+      <button type="button" id="bannerClose">확인</button>
+    </div>
+
+    <!-- ───────── 단식 ───────── -->
+    <section class="tab-panel" id="tab-fasting">
+      <div class="segmented" role="tablist" aria-label="누구의 단식인가요">
+        <button class="active" data-who="logan" type="button" role="tab">로건</button>
+        <button data-who="lily" type="button" role="tab">릴리</button>
+      </div>
+      <p class="people-status" id="peopleStatus">로건 · 릴리</p>
+
+      <section class="hero" id="clockCard">
+        <div class="state-pill" id="statePill"><i></i><span id="statePillText">단식 중</span></div>
+
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 260 260" aria-hidden="true">
+            <circle class="ring-track" cx="130" cy="130" r="111"></circle>
+            <circle class="ring-progress" id="ringProgress" cx="130" cy="130" r="111"></circle>
+          </svg>
+          <div class="ring-center">
+            <div class="countdown" id="countdown">00:00:00</div>
+            <div class="countdown-label" id="countdownLabel">다음 식사까지</div>
+          </div>
+        </div>
+
+        <h2 class="hero-title" id="stateTitle">지금은 참으세요!</h2>
+        <p class="hero-sub" id="heroSub">다음 식사 12:00</p>
+        <div class="body-badge" id="bodyBadge" hidden>혈당 안정기</div>
+
+        <div class="hero-meta">
+          <div><span>식사 시간</span><b id="windowText">12:00 – 19:00</b></div>
+          <div><span>단식</span><b id="fastLenText">17시간</b></div>
+        </div>
+
+        <button class="primary" id="timerBtn" type="button">식사 시작</button>
+        <p class="caption" id="timerCaption">지금 시작하면 19:36에 종료돼요</p>
+      </section>
+
+      <section class="group">
+        <h2 class="group-title">식사 시간</h2>
+        <div class="card rows">
+          <label class="row"><span>시작</span><input type="time" id="eatStart" step="60"></label>
+          <label class="row"><span>종료</span><input type="time" id="eatEnd" step="60"></label>
+        </div>
+        <div class="chips" id="presetRow">
+          <button type="button" data-eat="420">17:7</button>
+          <button type="button" data-eat="480">16:8</button>
+          <button type="button" data-eat="600">14:10</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group-title">알림</h2>
+        <div class="card rows">
+          <button class="row action" id="notifyBtn" type="button">
+            <span>식사 종료 알림</span><em id="notifyState">켜기</em>
+          </button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ───────── 식단 ───────── -->
+    <section class="tab-panel" id="tab-food" hidden>
+      <div class="month-nav">
+        <button class="chev" id="prevMonth" type="button" aria-label="이전 달">‹</button>
+        <h2 id="monthTitle">2026년 11월</h2>
+        <button class="chev" id="nextMonth" type="button" aria-label="다음 달">›</button>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><i class="green"></i><span>목표 달성</span><b id="goalDays">0일</b></div>
+        <div class="stat"><i class="orange"></i><span>단식</span><b id="fastStreak">0일 연속</b></div>
+      </div>
+
+      <div class="card today-card">
+        <div class="today-head"><span>오늘</span><em id="todayDate">11월 30일</em></div>
+        <div class="today-rows">
+          <div class="today-row">
+            <i class="who-dot logan"></i><span class="tr-name">로건</span>
+            <div class="tr-bar"><i id="todayBarLogan"></i></div>
+            <span class="tr-val"><b id="todayKcalLogan">0</b><small id="todayGoalLogan">/ 2,000</small></span>
+          </div>
+          <div class="today-row">
+            <i class="who-dot lily"></i><span class="tr-name">릴리</span>
+            <div class="tr-bar"><i id="todayBarLily"></i></div>
+            <span class="tr-val"><b id="todayKcalLily">0</b><small id="todayGoalLily">/ 1,600</small></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card calendar">
+        <div class="weekdays"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <section class="group day-group">
+        <div class="day-head">
+          <h2 id="dayTitle">11월 30일 월요일</h2>
+          <button class="add-link" id="dayAddBtn" type="button"><svg class="ic sm"><use href="#i-plus"></use></svg>추가</button>
+        </div>
+        <div id="dayDetail"></div>
+      </section>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="메뉴">
+    <button class="tab active" data-tab="fasting" type="button">
+      <svg class="ic"><use href="#i-clock"></use></svg><span>단식</span>
+    </button>
+    <button class="tab" data-tab="food" type="button">
+      <svg class="ic"><use href="#i-cal"></use></svg><span>식단</span>
+    </button>
+  </nav>
+</div>
+
+<!-- 음식 추가 -->
+<div class="sheet-backdrop" id="addBackdrop" hidden></div>
+<div class="sheet" id="addSheet" role="dialog" aria-modal="true" aria-labelledby="addSheetTitle" hidden>
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h2 id="addSheetTitle">음식 추가</h2>
+    <button class="sheet-close" id="addClose" type="button" aria-label="닫기"><svg class="ic sm"><use href="#i-x"></use></svg></button>
+  </div>
+
+  <div class="segmented small" id="sheetWho">
+    <button type="button" data-who="logan" class="active">로건</button>
+    <button type="button" data-who="lily">릴리</button>
+  </div>
+
+  <div class="card rows tight">
+    <label class="row"><span>날짜</span><input type="date" id="sheetDate"></label>
+    <div class="row meal-row"><span>식사</span>
+      <div class="meal-chips" id="sheetMeal">
+        <button type="button" data-meal="breakfast">아침</button>
+        <button type="button" data-meal="lunch">점심</button>
+        <button type="button" data-meal="dinner">저녁</button>
+        <button type="button" data-meal="snack">간식</button>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub-title">자주 먹는 음식</h3>
+  <div class="quick-grid" id="quickGrid"></div>
+
+  <form id="foodForm" autocomplete="off">
+    <div class="card rows tight">
+      <label class="row"><span>음식</span><input type="text" id="foodName" maxlength="30" placeholder="예: 김치찌개" required></label>
+      <label class="row"><span>칼로리</span><input type="number" id="foodKcal" inputmode="numeric" min="0" max="5000" placeholder="0" required><em>kcal</em></label>
+    </div>
+    <button class="primary" type="submit">기록하기</button>
+  </form>
+</div>
+
+<!-- 설정 -->
+<div class="sheet-backdrop" id="settingsBackdrop" hidden></div>
+<div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h2 id="settingsTitle">설정</h2>
+    <button class="sheet-close" id="settingsClose" type="button" aria-label="닫기"><svg class="ic sm"><use href="#i-x"></use></svg></button>
+  </div>
+
+  <h3 class="sub-title">하루 목표</h3>
+  <div class="card rows tight">
+    <label class="row"><span><i class="who-dot logan"></i> 로건</span><input type="number" id="goalLogan" inputmode="numeric" min="500" max="6000" step="50"><em>kcal</em></label>
+    <label class="row"><span><i class="who-dot lily"></i> 릴리</span><input type="number" id="goalLily" inputmode="numeric" min="500" max="6000" step="50"><em>kcal</em></label>
+  </div>
+  <button class="primary" id="saveGoals" type="button">저장</button>
+
+  <h3 class="sub-title">동기화</h3>
+  <div class="card rows tight">
+    <div class="row"><span>상태</span><em id="syncDetail">-</em></div>
+    <div class="row"><span>마지막 확인</span><em id="lastSyncText">-</em></div>
+    <button class="row action" id="syncNow" type="button"><span>지금 동기화</span><em>›</em></button>
+  </div>
+
+  <div class="card rows tight">
+    <button class="row action" id="copyLink" type="button"><span>링크 복사</span><em>›</em></button>
+  </div>
+
+  <p class="caption center">사파리 공유 → 홈 화면에 추가하면 앱처럼 열려요.<br>기록은 둘만의 공유 저장소와 이 기기에 보관됩니다.</p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="caption center">자바스크립트를 켜 주세요.</p></noscript>
+<script src="app.js?v=2"></script>
+</body>
+</html>

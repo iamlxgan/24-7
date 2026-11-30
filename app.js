@@ -1,0 +1,1103 @@
+/* 우리 단식 — 로건 & 릴리
+   단식 타이머 + 식단 달력 + 공용 JSON 저장소 동기화 */
+(function () {
+  'use strict';
+
+  var STORE_URL = 'https://textdb.dev/api/data/4ccae21c-6cb1-453f-aa64-637a3b1152e6';
+  var CACHE_KEY = 'woori-fasting-v1';
+  var LAST_KEY = 'woori-fasting-last-sync';
+  var NOTI_KEY = 'woori-fasting-notified';
+
+  var WHOS = ['logan', 'lily'];
+  var WHO = {
+    logan: { name: '로건', color: '#0A84FF', eatStart: '12:00', eatEnd: '19:00', goal: 2000 },
+    lily: { name: '릴리', color: '#FF2D55', eatStart: '09:00', eatEnd: '19:00', goal: 1600 }
+  };
+  var MEALS = [
+    { id: 'breakfast', label: '아침' },
+    { id: 'lunch', label: '점심' },
+    { id: 'dinner', label: '저녁' },
+    { id: 'snack', label: '간식' }
+  ];
+  var QUICK = [
+    { name: '아이스 아메리카노', kcal: 5 },
+    { name: '닭가슴살', kcal: 150 },
+    { name: '삶은계란 2개', kcal: 150 },
+    { name: '샐러드', kcal: 250 },
+    { name: '현미밥', kcal: 300 },
+    { name: '그릭요거트', kcal: 120 }
+  ];
+
+  var $ = function (s) { return document.querySelector(s); };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var fmt = function (n) { return Math.round(n).toLocaleString('ko-KR'); };
+
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseYmd(s) { var p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  function longDate(s) {
+    var d = parseYmd(s), names = '일월화수목금토';
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + names[d.getDay()] + '요일';
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function validTime(t) { return typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t); }
+  function clampNum(v, min, max, fallback) {
+    var n = Number(v);
+    if (!isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  var today = new Date();
+  var TODAY = ymd(today);
+  function checkDayRollover() {
+    var now = new Date();
+    var nowStr = ymd(now);
+    if (nowStr === TODAY) return;
+    var oldY = ui.viewY, oldM = ui.viewM;
+    var wasToday = ui.selected === TODAY;
+    today = now;
+    TODAY = nowStr;
+    if (wasToday) ui.selected = TODAY;
+    if (oldY === now.getFullYear() && oldM === now.getMonth()) {
+      ui.viewY = now.getFullYear(); ui.viewM = now.getMonth();
+    }
+    $('#sheetDate').max = TODAY;
+    renderCalendar(); renderStats(); renderTodayCard(); renderDayDetail();
+  }
+
+  /* ───────── 데이터 ───────── */
+  function defSession() { return { startAt: 0, endAt: 0, eatMin: 0, t: 0 }; }
+  function defaultDoc() {
+    return {
+      schema: 2,
+      updatedAt: 0,
+      settings: {
+        logan: { eatStart: WHO.logan.eatStart, eatEnd: WHO.logan.eatEnd, goal: WHO.logan.goal, t: 0 },
+        lily: { eatStart: WHO.lily.eatStart, eatEnd: WHO.lily.eatEnd, goal: WHO.lily.goal, t: 0 }
+      },
+      sessions: { logan: defSession(), lily: defSession() },
+      fastDays: {},
+      entries: {}
+    };
+  }
+
+  function normalize(doc) {
+    var d = defaultDoc();
+    if (!doc || typeof doc !== 'object') return d;
+    d.updatedAt = Number(doc.updatedAt) || 0;
+    if (doc.settings && typeof doc.settings === 'object') {
+      WHOS.forEach(function (who) {
+        var s = doc.settings[who];
+        if (!s || typeof s !== 'object') return;
+        d.settings[who] = {
+          eatStart: validTime(s.eatStart) ? s.eatStart : WHO[who].eatStart,
+          eatEnd: validTime(s.eatEnd) ? s.eatEnd : WHO[who].eatEnd,
+          goal: clampNum(s.goal, 800, 5000, WHO[who].goal),
+          t: Number(s.t) || 0
+        };
+      });
+    }
+    if (doc.sessions && typeof doc.sessions === 'object') {
+      WHOS.forEach(function (who) {
+        var s = doc.sessions[who];
+        if (!s || typeof s !== 'object') return;
+        var startAt = Number(s.startAt) || 0;
+        var endAt = Number(s.endAt) || 0;
+        if (!startAt || !endAt || endAt < startAt) return;
+        d.sessions[who] = {
+          startAt: startAt,
+          endAt: endAt,
+          eatMin: clampNum(s.eatMin, 1, 1440, Math.round((endAt - startAt) / 60000)),
+          t: Number(s.t) || 0
+        };
+      });
+    }
+    if (doc.fastDays && typeof doc.fastDays === 'object') {
+      Object.keys(doc.fastDays).forEach(function (key) {
+        var v = doc.fastDays[key];
+        if (!v || WHOS.indexOf(v.who) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(v.date || '')) return;
+        d.fastDays[v.who + '|' + v.date] = { who: v.who, date: v.date, t: Number(v.t) || 0 };
+      });
+    }
+    if (doc.entries && typeof doc.entries === 'object') {
+      Object.keys(doc.entries).forEach(function (id) {
+        var e = doc.entries[id];
+        if (!e || typeof e !== 'object' || WHOS.indexOf(e.who) < 0) return;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) return;
+        d.entries[id] = {
+          id: id, who: e.who, date: e.date,
+          meal: MEALS.some(function (m) { return m.id === e.meal; }) ? e.meal : 'snack',
+          name: String(e.name || '').slice(0, 40),
+          kcal: clampNum(e.kcal, 0, 5000, 0),
+          at: Number(e.at) || 0,
+          del: !!e.del
+        };
+      });
+    }
+    return d;
+  }
+
+  function loadCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      return raw ? normalize(JSON.parse(raw)) : null;
+    } catch (e) { return null; }
+  }
+  function saveCache() {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function loadNotified() {
+    try { return JSON.parse(localStorage.getItem(NOTI_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveNotified() {
+    try {
+      var keys = Object.keys(notified);
+      if (keys.length > 80) keys.slice(0, keys.length - 60).forEach(function (k) { delete notified[k]; });
+      localStorage.setItem(NOTI_KEY, JSON.stringify(notified));
+    } catch (e) {}
+  }
+
+  var state = loadCache() || defaultDoc();
+  var lastSync = Number(localStorage.getItem(LAST_KEY)) || 0;
+  var notified = loadNotified();
+
+  var ui = {
+    who: localStorage.getItem('wf-who') === 'lily' ? 'lily' : 'logan',
+    tab: 'fasting',
+    viewY: today.getFullYear(),
+    viewM: today.getMonth(),
+    selected: TODAY,
+    sheetWho: 'logan',
+    sheetMeal: 'lunch',
+    sheetDate: TODAY
+  };
+
+  /* ───────── 시간 ───────── */
+  function hmToSec(hm) {
+    if (!validTime(hm)) return 0;
+    var p = hm.split(':').map(Number);
+    return p[0] * 3600 + p[1] * 60;
+  }
+  function eatLenSec(s) {
+    var len = ((hmToSec(s.eatEnd) - hmToSec(s.eatStart)) + 86400) % 86400;
+    return len === 0 ? 86400 : len;
+  }
+  function fmtHMS(sec) {
+    sec = Math.max(0, Math.ceil(sec));
+    return pad(Math.floor(sec / 3600)) + ':' + pad(Math.floor((sec % 3600) / 60)) + ':' + pad(sec % 60);
+  }
+  function hoursText(sec) {
+    var m = Math.round(sec / 60), h = Math.floor(m / 60), mm = m % 60;
+    return mm ? h + '시간 ' + mm + '분' : h + '시간';
+  }
+  function fmtClock(ms) {
+    var d = new Date(ms);
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function fmtClockSmart(ms) {
+    var d = new Date(ms);
+    if (sameDay(d, new Date())) return fmtClock(ms);
+    var t = new Date();
+    t.setDate(t.getDate() + 1);
+    if (sameDay(d, t)) return '내일 ' + fmtClock(ms);
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + fmtClock(ms);
+  }
+
+  function schedulePhase(s, now) {
+    var start = hmToSec(s.eatStart), end = hmToSec(s.eatEnd);
+    var nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
+    var eatLen = eatLenSec(s);
+    var since = ((nowSec - start) + 86400) % 86400;
+    if (since < eatLen) {
+      return { eating: true, manual: false, remain: eatLen - since, total: eatLen, elapsed: since };
+    }
+    var remain = ((start - nowSec) + 86400) % 86400;
+    if (remain === 0) remain = 86400;
+    var fastLen = 86400 - eatLen;
+    return { eating: false, manual: false, remain: remain, total: fastLen, elapsed: fastLen - remain };
+  }
+
+  /* 식사 세션(직접 시작한 타이머)을 우선 적용 */
+  function phaseFor(who, now) {
+    var s = state.settings[who];
+    var sess = state.sessions[who];
+    var t = now.getTime();
+
+    if (sess && sess.startAt && sess.endAt > t) {
+      var total = (sess.endAt - sess.startAt) / 1000;
+      return {
+        eating: true, manual: true, sess: sess,
+        remain: (sess.endAt - t) / 1000,
+        total: Math.max(1, total),
+        elapsed: Math.max(0, (t - sess.startAt) / 1000)
+      };
+    }
+
+    if (sess && sess.startAt && sess.endAt && sameDay(new Date(sess.endAt), now)) {
+      var nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      var startSec = hmToSec(s.eatStart);
+      var remain = ((startSec - nowSec) + 86400) % 86400;
+      if (remain === 0) remain = 86400;
+      var elapsed = Math.max(0, (t - sess.endAt) / 1000);
+      return {
+        eating: false, manual: true, sess: sess,
+        remain: remain,
+        total: Math.max(86400 - eatLenSec(s), elapsed + remain),
+        elapsed: elapsed
+      };
+    }
+
+    return schedulePhase(s, now);
+  }
+
+  function bodyState(elapsedSec) {
+    var h = elapsedSec / 3600;
+    if (h < 3) return { label: '소화 중', burn: false };
+    if (h < 12) return { label: '혈당 안정기', burn: false };
+    if (h < 16) return { label: '지방 연소 시작', burn: true };
+    return { label: '지방 연소 구간', burn: true };
+  }
+
+  /* ───────── 단식 화면 ───────── */
+  function renderPersonSwitch() {
+    document.querySelectorAll('#tab-fasting .segmented button[data-who]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.who === ui.who);
+    });
+    document.documentElement.style.setProperty('--person', WHO[ui.who].color);
+  }
+
+  var lastPeopleText = '';
+  function renderPeopleStatus() {
+    var now = new Date();
+    var html = WHOS.map(function (who) {
+      var p = phaseFor(who, now);
+      return '<span class="ps-' + who + '">' + WHO[who].name + '</span> ' + (p.eating ? '식사 중' : '단식 중');
+    }).join(' · ');
+    if (html !== lastPeopleText) {
+      $('#peopleStatus').innerHTML = html;
+      lastPeopleText = html;
+    }
+  }
+
+  function renderHero() {
+    checkDayRollover();
+    var s = state.settings[ui.who];
+    var now = new Date();
+    var p = phaseFor(ui.who, now);
+    var active = p.eating && p.manual;
+
+    var pill = $('#statePill');
+    pill.classList.toggle('eating', p.eating);
+    $('#statePillText').textContent = p.eating ? '식사 가능' : '단식 중';
+
+    $('#countdown').textContent = fmtHMS(p.remain);
+    $('#countdownLabel').textContent = p.eating ? '식사 마감까지' : '다음 식사까지';
+    $('#stateTitle').textContent = p.eating ? '지금은 먹어도 되어요!' : '지금은 참으세요!';
+
+    var sub;
+    if (p.eating && p.manual) sub = fmtClockSmart(p.sess.endAt) + ' 종료 예정';
+    else if (p.eating) sub = '다음 단식 ' + s.eatEnd;
+    else {
+      var nowSec = now.getHours() * 3600 + now.getMinutes() * 60;
+      sub = '다음 식사 ' + (nowSec >= hmToSec(s.eatStart) ? '내일 ' : '') + s.eatStart;
+    }
+    $('#heroSub').textContent = sub;
+
+    var badge = $('#bodyBadge');
+    if (p.eating) {
+      badge.hidden = true;
+    } else {
+      badge.hidden = false;
+      var bs = bodyState(p.elapsed);
+      var hh = Math.floor(p.elapsed / 3600);
+      badge.textContent = bs.label + (hh >= 1 ? ' · ' + hh + '시간째' : '');
+      badge.classList.toggle('burn', bs.burn);
+    }
+
+    var windowText;
+    if (p.manual && p.eating && p.sess) {
+      windowText = fmtClock(p.sess.startAt) + ' – ' + fmtClock(p.sess.endAt);
+    } else {
+      windowText = s.eatStart + ' – ' + s.eatEnd;
+    }
+    $('#windowText').textContent = windowText;
+    $('#fastLenText').textContent = hoursText((1440 - (p.eating && p.sess ? p.sess.eatMin : eatLenSec(s) / 60)) * 60);
+
+    var C = 2 * Math.PI * 111;
+    var pct = Math.min(1, Math.max(0, p.elapsed / p.total));
+    var ring = $('#ringProgress');
+    ring.style.strokeDasharray = C.toFixed(1);
+    ring.style.strokeDashoffset = (C * (1 - pct)).toFixed(1);
+
+    var btn = $('#timerBtn');
+    btn.textContent = active ? '단식 시작' : '식사 시작';
+    btn.classList.toggle('secondary', active);
+
+    var eatMs = eatLenSec(s) / 60 * 60000;
+    $('#timerCaption').textContent = active
+      ? fmtClockSmart(p.sess.endAt) + ' 종료 예정'
+      : '지금 시작하면 ' + fmtClockSmart(Date.now() + eatMs) + '에 종료돼요';
+
+    checkSessionEnd();
+    renderPeopleStatus();
+  }
+
+  function renderSettings() {
+    var s = state.settings[ui.who];
+    if (document.activeElement !== $('#eatStart')) $('#eatStart').value = s.eatStart;
+    if (document.activeElement !== $('#eatEnd')) $('#eatEnd').value = s.eatEnd;
+    var eatLen = eatLenSec(s);
+    document.querySelectorAll('#presetRow button').forEach(function (b) {
+      b.classList.toggle('active', Number(b.dataset.eat) * 60 === eatLen);
+    });
+  }
+
+  function updateNotifyRow() {
+    var btn = $('#notifyBtn'), val = $('#notifyState');
+    if (!('Notification' in window)) {
+      val.textContent = '지원 안 함';
+      btn.disabled = true;
+      return;
+    }
+    var perm = Notification.permission;
+    val.textContent = perm === 'granted' ? '켜짐' : (perm === 'denied' ? '꺼짐' : '켜기');
+    val.style.color = perm === 'granted' ? 'var(--green)' : (perm === 'denied' ? 'var(--gray)' : '');
+  }
+
+  /* ───────── 알림 · 사운드 ───────── */
+  var audioCtx = null;
+  function primeAudio() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      g.gain.value = 0.0001;
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.01);
+    } catch (e) {}
+  }
+  function playChime() {
+    if (!audioCtx) return;
+    try {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var t0 = audioCtx.currentTime;
+      [880, 1108.7, 1318.5].forEach(function (f, i) {
+        var t = t0 + i * 0.18;
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t + 0.6);
+      });
+    } catch (e) {}
+  }
+
+  function showSystemNotification(who) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    var title = '식사 시간이 끝났어요';
+    var opts = {
+      body: WHO[who].name + ' · 이제 단식 시간이에요.',
+      icon: 'icons/icon-192.png',
+      badge: 'icons/icon-192.png',
+      tag: 'fast-end-' + who,
+      renotify: true
+    };
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          if (reg && reg.showNotification) reg.showNotification(title, opts);
+          else if (window.Notification) new Notification(title, opts);
+        }).catch(function () {
+          try { new Notification(title, opts); } catch (e) {}
+        });
+      } else {
+        new Notification(title, opts);
+      }
+    } catch (e) {}
+  }
+
+  var bannerTimer = null;
+  function notifyEnd(who) {
+    if (who === ui.who) {
+      $('#doneTitle').textContent = '식사 시간이 끝났어요';
+      $('#doneBanner').hidden = false;
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(function () { $('#doneBanner').hidden = true; }, 12000);
+    }
+    playChime();
+    showSystemNotification(who);
+    if (navigator.vibrate) { try { navigator.vibrate([120, 80, 120]); } catch (e) {} }
+  }
+
+  function checkSessionEnd() {
+    var s = state.sessions[ui.who];
+    if (!s || !s.endAt) return;
+    var now = Date.now();
+    if (now < s.endAt) return;
+    var key = ui.who + '|' + s.endAt;
+    if (notified[key]) return;
+    notified[key] = 1;
+    saveNotified();
+    if (now - s.endAt < 8 * 3600 * 1000 && sameDay(new Date(s.endAt), new Date())) notifyEnd(ui.who);
+  }
+
+  function requestNotify() {
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'granted') { showToast('알림이 켜져 있어요'); return; }
+    if (Notification.permission === 'denied') { showToast('사파리 설정에서 알림을 허용해 주세요'); return; }
+    primeAudio();
+    try {
+      Notification.requestPermission().then(function (perm) {
+        updateNotifyRow();
+        showToast(perm === 'granted' ? '식사 종료 알림을 켰어요' : '알림이 꺼져 있어요');
+      }).catch(function () { updateNotifyRow(); });
+    } catch (e) { updateNotifyRow(); }
+  }
+
+  /* ───────── 타이머 시작 / 종료 ───────── */
+  function markFastDay(who) {
+    var key = who + '|' + TODAY;
+    if (!state.fastDays[key]) state.fastDays[key] = { who: who, date: TODAY, t: Date.now() };
+  }
+
+  function startEating() {
+    var who = ui.who;
+    primeAudio();
+    if ('Notification' in window && Notification.permission === 'default') {
+      try { Notification.requestPermission().then(updateNotifyRow).catch(function () {}); } catch (e) {}
+    }
+    markFastDay(who);
+    var now = Date.now();
+    var eatMin = Math.round(eatLenSec(state.settings[who]) / 60);
+    state.sessions[who] = { startAt: now, endAt: now + eatMin * 60000, eatMin: eatMin, t: now };
+    touch();
+    showToast('식사 타이머 시작 · ' + fmtClockSmart(now + eatMin * 60000) + ' 종료');
+  }
+
+  function startFasting() {
+    var who = ui.who;
+    markFastDay(who);
+    var now = Date.now();
+    var prev = state.sessions[who] || defSession();
+    state.sessions[who] = {
+      startAt: prev.startAt || now,
+      endAt: now,
+      eatMin: prev.eatMin || Math.round(eatLenSec(state.settings[who]) / 60),
+      t: now
+    };
+    notified[who + '|' + now] = 1;
+    saveNotified();
+    touch();
+    showToast('단식을 시작했어요');
+  }
+
+  /* ───────── 식단 화면 ───────── */
+  function totals() {
+    var map = {};
+    Object.keys(state.entries).forEach(function (id) {
+      var e = state.entries[id];
+      if (e.del) return;
+      var k = e.date + '|' + e.who;
+      map[k] = (map[k] || 0) + e.kcal;
+    });
+    return map;
+  }
+
+  function renderStats() {
+    var t = totals();
+    var days = new Date(ui.viewY, ui.viewM + 1, 0).getDate();
+    var goalDays = 0;
+    for (var d = 1; d <= days; d++) {
+      var date = ymd(new Date(ui.viewY, ui.viewM, d));
+      var any = false, over = false;
+      WHOS.forEach(function (who) {
+        var v = t[date + '|' + who] || 0;
+        if (v > 0) any = true;
+        if (v > state.settings[who].goal) over = true;
+      });
+      if (any && !over) goalDays++;
+    }
+    $('#goalDays').textContent = goalDays + '일';
+
+    var cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (!hasFastDay(ymd(cursor))) cursor.setDate(cursor.getDate() - 1);
+    var streak = 0;
+    while (streak < 366 && hasFastDay(ymd(cursor))) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    $('#fastStreak').textContent = streak + '일 연속';
+  }
+  function hasFastDay(date) {
+    return WHOS.some(function (who) { return !!state.fastDays[who + '|' + date]; });
+  }
+
+  function compactKcal(v) {
+    if (!v) return '–';
+    if (v >= 1000) return (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+    return String(v);
+  }
+
+  function renderCalendar() {
+    var t = totals();
+    $('#monthTitle').textContent = ui.viewY + '년 ' + (ui.viewM + 1) + '월';
+    var days = new Date(ui.viewY, ui.viewM + 1, 0).getDate();
+    var lead = new Date(ui.viewY, ui.viewM, 1).getDay();
+    var html = '';
+    for (var i = 0; i < lead; i++) html += '<div class="cal-cell blank"></div>';
+    for (var d = 1; d <= days; d++) {
+      var date = ymd(new Date(ui.viewY, ui.viewM, d));
+      var lk = t[date + '|logan'] || 0, lv = t[date + '|lily'] || 0;
+      var cls = 'cal-cell';
+      if (date === TODAY) cls += ' today';
+      if (date === ui.selected) cls += ' selected';
+      html += '<button type="button" class="' + cls + '" data-date="' + date + '">' +
+        '<span class="cal-num">' + d + '</span>' +
+        (lk ? '<span class="cal-k logan">' + compactKcal(lk) + '</span>' : '') +
+        (lv ? '<span class="cal-k lily">' + compactKcal(lv) + '</span>' : '') +
+        '</button>';
+    }
+    $('#calGrid').innerHTML = html;
+  }
+
+  function renderTodayCard() {
+    var t = totals();
+    $('#todayDate').textContent = (today.getMonth() + 1) + '월 ' + today.getDate() + '일';
+    WHOS.forEach(function (who) {
+      var v = t[TODAY + '|' + who] || 0;
+      var goal = state.settings[who].goal;
+      var cap = who.charAt(0).toUpperCase() + who.slice(1);
+      $('#todayKcal' + cap).textContent = fmt(v);
+      $('#todayGoal' + cap).textContent = ' / ' + fmt(goal);
+      var bar = $('#todayBar' + cap);
+      bar.style.width = Math.min(100, v / goal * 100) + '%';
+      bar.classList.toggle('over', v > goal);
+    });
+  }
+
+  function mealIndex(id) {
+    for (var i = 0; i < MEALS.length; i++) if (MEALS[i].id === id) return i;
+    return 9;
+  }
+
+  function renderDayDetail() {
+    $('#dayTitle').textContent = longDate(ui.selected);
+    var html = '';
+    WHOS.forEach(function (who) {
+      var s = state.settings[who];
+      var items = Object.keys(state.entries).map(function (id) { return state.entries[id]; })
+        .filter(function (e) { return !e.del && e.who === who && e.date === ui.selected; })
+        .sort(function (a, b) { return mealIndex(a.meal) - mealIndex(b.meal) || a.at - b.at; });
+      var total = items.reduce(function (sum, e) { return sum + e.kcal; }, 0);
+      var goal = s.goal;
+      var over = total > goal;
+
+      html += '<div class="pday ' + who + '">' +
+        '<div class="pday-head">' +
+          '<i class="who-dot ' + who + '"></i>' +
+          '<span class="pday-name">' + WHO[who].name + '</span>' +
+          '<span class="pday-total">' + fmt(total) + '<small> / ' + fmt(goal) + '</small></span>' +
+        '</div>' +
+        '<div class="goal-bar' + (over ? ' over' : '') + '"><i style="width:' + Math.min(100, total / goal * 100) + '%"></i></div>' +
+        '<div class="pday-note' + (over ? ' over' : (total ? ' left' : '')) + '">' +
+          (over ? '목표보다 ' + fmt(total - goal) + 'kcal 더 먹었어요' : (total ? fmt(goal - total) + 'kcal 남았어요' : '아직 기록이 없어요')) +
+        '</div>';
+
+      var byMeal = {};
+      items.forEach(function (e) { (byMeal[e.meal] = byMeal[e.meal] || []).push(e); });
+      MEALS.forEach(function (m) {
+        var list = byMeal[m.id];
+        if (!list || !list.length) return;
+        html += '<div class="meal-group"><span class="meal-label">' + m.label + '</span>';
+        list.forEach(function (e) {
+          html += '<div class="food-row">' +
+            '<span class="food-name">' + esc(e.name) + '</span>' +
+            '<span class="food-kcal">' + fmt(e.kcal) + '<em>kcal</em></span>' +
+            '<button class="del" type="button" data-del="' + e.id + '" aria-label="' + esc(e.name) + ' 삭제">×</button>' +
+            '</div>';
+        });
+        html += '</div>';
+      });
+      html += '<button class="pday-add" type="button" data-add="' + who + '">+ ' + WHO[who].name + ' 음식 추가</button>';
+      html += '</div>';
+    });
+    $('#dayDetail').innerHTML = html;
+  }
+
+  /* ───────── 데이터 변경 ───────── */
+  function updateSettings(who, patch) {
+    var s = state.settings[who];
+    state.settings[who] = {
+      eatStart: patch.eatStart || s.eatStart,
+      eatEnd: patch.eatEnd || s.eatEnd,
+      goal: patch.goal !== undefined ? patch.goal : s.goal,
+      t: Date.now()
+    };
+    touch();
+  }
+  function updateGoals(loganGoal, lilyGoal) {
+    var now = Date.now();
+    state.settings.logan = { eatStart: state.settings.logan.eatStart, eatEnd: state.settings.logan.eatEnd, goal: loganGoal, t: now };
+    state.settings.lily = { eatStart: state.settings.lily.eatStart, eatEnd: state.settings.lily.eatEnd, goal: lilyGoal, t: now };
+    touch();
+  }
+  function touch() {
+    state.updatedAt = Date.now();
+    saveCache();
+    renderAll();
+    scheduleSync();
+  }
+
+  function addFood(opts) {
+    var id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    state.entries[id] = {
+      id: id, who: opts.who, date: opts.date, meal: opts.meal,
+      name: String(opts.name).trim().slice(0, 40),
+      kcal: Math.round(opts.kcal), at: Date.now(), del: false
+    };
+    ui.selected = opts.date;
+    var d = parseYmd(opts.date);
+    ui.viewY = d.getFullYear(); ui.viewM = d.getMonth();
+    touch();
+    return id;
+  }
+
+  function deleteFood(id) {
+    var e = state.entries[id];
+    if (!e) return;
+    var copy = JSON.parse(JSON.stringify(e));
+    e.del = true; e.at = Date.now();
+    touch();
+    showToast('삭제했어요', '되돌리기', function () {
+      var cur = state.entries[id] || copy;
+      cur.del = false; cur.at = Date.now();
+      state.entries[id] = cur;
+      touch();
+    });
+  }
+
+  /* ───────── 시트 ───────── */
+  var sheetTimers = {};
+  function openSheet(sheet, backdrop) {
+    sheet.hidden = false; backdrop.hidden = false;
+    requestAnimationFrame(function () {
+      sheet.classList.add('open');
+      backdrop.classList.add('show');
+    });
+    document.body.classList.add('locked');
+  }
+  function closeSheet(sheet, backdrop) {
+    sheet.classList.remove('open');
+    backdrop.classList.remove('show');
+    document.body.classList.remove('locked');
+    clearTimeout(sheetTimers[sheet.id]);
+    sheetTimers[sheet.id] = setTimeout(function () {
+      sheet.hidden = true; backdrop.hidden = true;
+    }, 340);
+  }
+
+  function guessMeal() {
+    var h = new Date().getHours();
+    if (h < 10) return 'breakfast';
+    if (h < 15) return 'lunch';
+    if (h < 21) return 'dinner';
+    return 'snack';
+  }
+  function mealLabel(id) {
+    var m = MEALS.filter(function (x) { return x.id === id; })[0];
+    return m ? m.label : '간식';
+  }
+
+  function openAdd(who) {
+    ui.sheetWho = who || ui.who;
+    ui.sheetDate = ui.selected;
+    ui.sheetMeal = guessMeal();
+    $('#sheetDate').value = ui.sheetDate;
+    renderAddSheet();
+    $('#foodName').value = '';
+    $('#foodKcal').value = '';
+    openSheet($('#addSheet'), $('#addBackdrop'));
+  }
+
+  function renderAddSheet() {
+    document.querySelectorAll('#sheetWho button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.who === ui.sheetWho);
+    });
+    document.querySelectorAll('#sheetMeal button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.meal === ui.sheetMeal);
+    });
+  }
+
+  function buildQuickGrid() {
+    $('#quickGrid').innerHTML = QUICK.map(function (q, i) {
+      return '<button type="button" data-q="' + i + '">' +
+        '<span class="q-name">' + esc(q.name) + '</span>' +
+        '<span class="q-kcal">' + q.kcal + '</span></button>';
+    }).join('');
+  }
+
+  function addQuickFood(i) {
+    var q = QUICK[i];
+    if (!q) return;
+    addFood({ who: ui.sheetWho, meal: ui.sheetMeal, name: q.name, kcal: q.kcal, date: ui.sheetDate });
+    showToast(WHO[ui.sheetWho].name + ' · ' + mealLabel(ui.sheetMeal) + '에 ' + q.name + ' ' + q.kcal + 'kcal 추가');
+  }
+
+  /* ───────── 토스트 ───────── */
+  var toastTimer = null;
+  function showToast(msg, actionLabel, actionFn) {
+    var t = $('#toast');
+    t.innerHTML = '<span>' + esc(msg) + '</span>' + (actionLabel ? '<button type="button">' + esc(actionLabel) + '</button>' : '');
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    if (actionLabel) {
+      t.querySelector('button').addEventListener('click', function () {
+        if (actionFn) actionFn();
+        hideToast();
+      });
+    }
+    toastTimer = setTimeout(hideToast, actionLabel ? 5000 : 2300);
+  }
+  function hideToast() {
+    $('#toast').classList.remove('show');
+    clearTimeout(toastTimer);
+  }
+
+  /* ───────── 동기화 ───────── */
+  var syncing = false, pendingSync = false, syncTimer = null;
+
+  function mergeDocs(a, b) {
+    a = normalize(a); b = normalize(b);
+    var out = {
+      schema: 2,
+      updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0),
+      settings: {}, sessions: {}, fastDays: {}, entries: {}
+    };
+    WHOS.forEach(function (who) {
+      out.settings[who] = ((b.settings[who].t || 0) > (a.settings[who].t || 0)) ? b.settings[who] : a.settings[who];
+      out.sessions[who] = ((b.sessions[who].t || 0) > (a.sessions[who].t || 0)) ? b.sessions[who] : a.sessions[who];
+    });
+    var fk = {};
+    Object.keys(a.fastDays).forEach(function (k) { fk[k] = 1; });
+    Object.keys(b.fastDays).forEach(function (k) { fk[k] = 1; });
+    Object.keys(fk).forEach(function (k) {
+      var x = a.fastDays[k], y = b.fastDays[k];
+      out.fastDays[k] = !x ? y : (!y ? x : ((y.t || 0) > (x.t || 0) ? y : x));
+    });
+    var ids = {};
+    Object.keys(a.entries).forEach(function (id) { ids[id] = 1; });
+    Object.keys(b.entries).forEach(function (id) { ids[id] = 1; });
+    Object.keys(ids).forEach(function (id) {
+      var x = a.entries[id], y = b.entries[id];
+      out.entries[id] = !x ? y : (!y ? x : ((y.at || 0) > (x.at || 0) ? y : x));
+    });
+    return out;
+  }
+
+  function needsPush(m, r) {
+    if (!r) return true;
+    for (var i = 0; i < WHOS.length; i++) {
+      var who = WHOS[i];
+      if ((m.settings[who].t || 0) > (r.settings[who].t || 0)) return true;
+      if ((m.sessions[who].t || 0) > (r.sessions[who].t || 0)) return true;
+    }
+    var fk = Object.keys(m.fastDays);
+    for (var j = 0; j < fk.length; j++) {
+      var rf = r.fastDays[fk[j]];
+      if (!rf || (m.fastDays[fk[j]].t || 0) > (rf.t || 0)) return true;
+    }
+    var ids = Object.keys(m.entries);
+    for (var k = 0; k < ids.length; k++) {
+      var a = m.entries[ids[k]], b = r.entries[ids[k]];
+      if (!b || (a.at || 0) > (b.at || 0)) return true;
+    }
+    return false;
+  }
+
+  function prune(doc) {
+    var cutoff = Date.now() - 60 * 24 * 3600 * 1000;
+    Object.keys(doc.entries).forEach(function (id) {
+      var e = doc.entries[id];
+      if (e.del && e.at && e.at < cutoff) delete doc.entries[id];
+    });
+    return doc;
+  }
+
+  function setSync(mode) {
+    var chip = $('#syncChip');
+    chip.classList.toggle('syncing', mode === 'syncing');
+    chip.classList.toggle('offline', mode === 'offline');
+    $('#syncText').textContent = mode === 'syncing' ? '동기화 중' : (mode === 'offline' ? '오프라인' : '동기화됨');
+    $('#syncDetail').textContent = mode === 'offline' ? '오프라인 · 기기에 저장됨' : (mode === 'syncing' ? '확인 중…' : '연결됨');
+    renderLastSync();
+  }
+  function renderLastSync() {
+    if (!lastSync) { $('#lastSyncText').textContent = '-'; return; }
+    var diff = Date.now() - lastSync, txt;
+    if (diff < 60000) txt = '방금';
+    else if (diff < 3600000) txt = Math.floor(diff / 60000) + '분 전';
+    else if (diff < 86400000) txt = Math.floor(diff / 3600000) + '시간 전';
+    else txt = new Date(lastSync).toLocaleDateString('ko-KR');
+    $('#lastSyncText').textContent = txt;
+  }
+
+  async function syncOnce() {
+    if (syncing) { pendingSync = true; return false; }
+    syncing = true;
+    setSync('syncing');
+    var ok = false;
+    try {
+      var res = await fetch(STORE_URL, { cache: 'no-store' });
+      if (!res.ok) throw new Error('GET ' + res.status);
+      var text = (await res.text()).trim();
+      var remote = text ? normalize(JSON.parse(text)) : null;
+      var merged = mergeDocs(state, remote);
+      state = merged;
+      saveCache();
+      renderAll();
+      if (needsPush(merged, remote)) {
+        var post = await fetch(STORE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(prune(merged))
+        });
+        if (!post.ok) throw new Error('POST ' + post.status);
+      }
+      lastSync = Date.now();
+      localStorage.setItem(LAST_KEY, String(lastSync));
+      setSync('ok');
+      ok = true;
+    } catch (err) {
+      if (window.console) console.warn('sync failed', err);
+      setSync('offline');
+    } finally {
+      syncing = false;
+      if (pendingSync) { pendingSync = false; setTimeout(syncOnce, 300); }
+    }
+    return ok;
+  }
+  function scheduleSync() {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncOnce, 700);
+  }
+
+  /* ───────── 렌더 ───────── */
+  function renderAll() {
+    renderPersonSwitch();
+    renderHero();
+    renderSettings();
+    updateNotifyRow();
+    renderCalendar();
+    renderStats();
+    renderTodayCard();
+    renderDayDetail();
+    renderLastSync();
+    if (!$('#addSheet').hidden) renderAddSheet();
+  }
+
+  function setTab(tab) {
+    ui.tab = tab;
+    $('#tab-fasting').hidden = tab !== 'fasting';
+    $('#tab-food').hidden = tab !== 'food';
+    $('#pageTitle').textContent = tab === 'fasting' ? '단식' : '식단';
+    document.querySelectorAll('.tab').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ───────── 이벤트 ───────── */
+  function bind() {
+    document.querySelectorAll('#tab-fasting .segmented button[data-who]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        ui.who = b.dataset.who;
+        localStorage.setItem('wf-who', ui.who);
+        renderPersonSwitch();
+        renderHero();
+        renderSettings();
+      });
+    });
+
+    document.querySelectorAll('.tab').forEach(function (b) {
+      b.addEventListener('click', function () { setTab(b.dataset.tab); });
+    });
+
+    $('#timerBtn').addEventListener('click', function () {
+      var p = phaseFor(ui.who, new Date());
+      if (p.eating && p.manual) startFasting();
+      else startEating();
+    });
+
+    $('#presetRow').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-eat]');
+      if (!b) return;
+      var s = state.settings[ui.who];
+      var end = hmToSec(s.eatEnd);
+      var start = ((end - Number(b.dataset.eat) * 60) + 86400) % 86400;
+      var str = pad(Math.floor(start / 3600)) + ':' + pad(Math.floor((start % 3600) / 60));
+      updateSettings(ui.who, { eatStart: str, eatEnd: s.eatEnd });
+    });
+
+    ['#eatStart', '#eatEnd'].forEach(function (sel) {
+      $(sel).addEventListener('change', function () {
+        var a = $('#eatStart').value, b = $('#eatEnd').value;
+        if (!a || !b) return;
+        if (a === b) {
+          showToast('시작과 종료 시간이 같을 수 없어요');
+          renderSettings();
+          return;
+        }
+        updateSettings(ui.who, { eatStart: a, eatEnd: b });
+      });
+    });
+
+    $('#notifyBtn').addEventListener('click', requestNotify);
+
+    $('#prevMonth').addEventListener('click', function () {
+      ui.viewM -= 1;
+      if (ui.viewM < 0) { ui.viewM = 11; ui.viewY -= 1; }
+      renderCalendar(); renderStats();
+    });
+    $('#nextMonth').addEventListener('click', function () {
+      ui.viewM += 1;
+      if (ui.viewM > 11) { ui.viewM = 0; ui.viewY += 1; }
+      renderCalendar(); renderStats();
+    });
+
+    $('#calGrid').addEventListener('click', function (ev) {
+      var cell = ev.target.closest('[data-date]');
+      if (!cell) return;
+      ui.selected = cell.dataset.date;
+      renderCalendar();
+      renderDayDetail();
+    });
+
+    $('#dayDetail').addEventListener('click', function (ev) {
+      var del = ev.target.closest('[data-del]');
+      if (del) { deleteFood(del.dataset.del); return; }
+      var add = ev.target.closest('[data-add]');
+      if (add) openAdd(add.dataset.add);
+    });
+
+    $('#dayAddBtn').addEventListener('click', function () { openAdd(ui.who); });
+
+    $('#addClose').addEventListener('click', function () { closeSheet($('#addSheet'), $('#addBackdrop')); });
+    $('#addBackdrop').addEventListener('click', function () { closeSheet($('#addSheet'), $('#addBackdrop')); });
+
+    $('#sheetWho').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-who]');
+      if (!b) return;
+      ui.sheetWho = b.dataset.who;
+      renderAddSheet();
+    });
+    $('#sheetMeal').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-meal]');
+      if (!b) return;
+      ui.sheetMeal = b.dataset.meal;
+      renderAddSheet();
+    });
+    $('#sheetDate').addEventListener('change', function () {
+      if ($('#sheetDate').value) ui.sheetDate = $('#sheetDate').value;
+    });
+
+    $('#quickGrid').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-q]');
+      if (!b) return;
+      addQuickFood(Number(b.dataset.q));
+    });
+
+    $('#foodForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var name = $('#foodName').value.trim();
+      var raw = $('#foodKcal').value;
+      var kcal = Number(raw);
+      if (!name) { showToast('음식 이름을 적어 주세요'); $('#foodName').focus(); return; }
+      if (raw === '' || !isFinite(kcal)) { showToast('칼로리를 적어 주세요'); $('#foodKcal').focus(); return; }
+      if (kcal < 0 || kcal > 5000) { showToast('0~5,000 사이로 적어 주세요'); return; }
+      addFood({ who: ui.sheetWho, meal: ui.sheetMeal, name: name, kcal: kcal, date: ui.sheetDate });
+      showToast(WHO[ui.sheetWho].name + ' · ' + mealLabel(ui.sheetMeal) + '에 ' + name + ' ' + Math.round(kcal) + 'kcal 추가');
+      $('#foodName').value = '';
+      $('#foodKcal').value = '';
+      $('#foodName').focus();
+    });
+
+    $('#settingsBtn').addEventListener('click', function () {
+      $('#goalLogan').value = state.settings.logan.goal;
+      $('#goalLily').value = state.settings.lily.goal;
+      renderLastSync();
+      setSync(lastSync ? 'ok' : 'syncing');
+      openSheet($('#settingsSheet'), $('#settingsBackdrop'));
+    });
+    $('#settingsClose').addEventListener('click', function () { closeSheet($('#settingsSheet'), $('#settingsBackdrop')); });
+    $('#settingsBackdrop').addEventListener('click', function () { closeSheet($('#settingsSheet'), $('#settingsBackdrop')); });
+
+    $('#saveGoals').addEventListener('click', function () {
+      var lg = clampNum($('#goalLogan').value, 800, 5000, state.settings.logan.goal);
+      var ly = clampNum($('#goalLily').value, 800, 5000, state.settings.lily.goal);
+      updateGoals(lg, ly);
+      showToast('목표 칼로리를 저장했어요');
+      closeSheet($('#settingsSheet'), $('#settingsBackdrop'));
+    });
+
+    $('#syncNow').addEventListener('click', function () {
+      syncOnce().then(function (ok) { showToast(ok ? '동기화했어요' : '오프라인이라 기기에 저장했어요'); });
+    });
+
+    $('#copyLink').addEventListener('click', function () {
+      var url = location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { showToast('링크를 복사했어요'); }, function () { showToast(url); });
+      } else showToast(url);
+    });
+
+    $('#bannerClose').addEventListener('click', function () {
+      $('#doneBanner').hidden = true;
+      clearTimeout(bannerTimer);
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) {
+        renderHero();
+        if (Date.now() - lastSync > 12000) syncOnce();
+      }
+    });
+    window.addEventListener('online', function () { syncOnce(); });
+    window.addEventListener('offline', function () { setSync('offline'); });
+    window.addEventListener('focus', function () {
+      renderHero();
+      if (Date.now() - lastSync > 20000) syncOnce();
+    });
+
+    setInterval(function () {
+      if (document.hidden) return;
+      renderHero();
+      if (Date.now() - lastSync > 18000) syncOnce();
+      renderLastSync();
+    }, 20000);
+    setInterval(renderHero, 1000);
+  }
+
+  function init() {
+    buildQuickGrid();
+    $('#sheetDate').value = ui.selected;
+    $('#sheetDate').max = TODAY;
+    bind();
+    renderAll();
+    setSync(navigator.onLine === false ? 'offline' : 'syncing');
+    if (navigator.onLine !== false) syncOnce();
+
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+  }
+
+  init();
+})();
