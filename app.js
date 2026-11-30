@@ -729,7 +729,6 @@
           '<i class="who-dot ' + who + '"></i>' +
           '<span class="pday-name">' + WHO[who].name + '</span>' +
           '<span class="streak-pill">' + myStreak + '일째</span>' +
-          '<button class="pday-plus" type="button" data-add="' + who + '" aria-label="' + WHO[who].name + ' 음식 추가">+</button>' +
         '</div>' +
         '<div class="pday-toggles">' +
           '<button class="wo' + (didWorkout ? ' done' : '') + '" type="button" data-wo="' + who + '" aria-pressed="' + (didWorkout ? 'true' : 'false') + '" aria-label="' + WHO[who].name + ' 운동 완료 표시">' +
