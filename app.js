@@ -684,7 +684,8 @@
   }
 
   function renderDayDetail() {
-    $('#dayTitle').textContent = longDate(ui.selected);
+    var dt = $('#dayTitle');
+    if (dt) dt.textContent = longDate(ui.selected);
     var cafeHtml = '';
     var menu = cafeteria && cafeteria.days && cafeteria.days[ui.selected];
     if (menu) {
