@@ -328,14 +328,10 @@
       $('#countdown').textContent = fmtHMS(p.remain);
       $('#countdownLabel').textContent = '식사 마감까지';
       $('#stateTitle').textContent = '지금은 먹어도 되어요!';
-    } else if (p.manual) {
+    } else {
       $('#countdown').textContent = fmtHMS(p.elapsed);
       $('#countdownLabel').textContent = p.completed ? '목표 달성! · 단식 경과' : ('단식 경과 · 목표 ' + Math.round(p.total / 3600) + '시간');
       $('#stateTitle').textContent = p.completed ? '단식 목표를 달성했어요!' : '지금은 참으세요!';
-    } else {
-      $('#countdown').textContent = fmtHMS(p.remain);
-      $('#countdownLabel').textContent = '다음 식사까지';
-      $('#stateTitle').textContent = '지금은 참으세요!';
     }
 
     if (p.manual && !p.eating && p.completed && p.sess) {
@@ -1317,7 +1313,13 @@
     if (navigator.onLine !== false) syncOnce();
 
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      var swReloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!swReloaded) { swReloaded = true; location.reload(); }
+      });
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        reg.update().catch(function () {});
+      }).catch(function () {});
     }
   }
 
