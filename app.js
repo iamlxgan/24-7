@@ -691,7 +691,7 @@
       var mainOf = function (s) { return String(s || '').split(' · ')[0]; };
       cafeHtml = '<details class="cafe-card">' +
         '<summary class="cafe-sum">' +
-          '<div class="cafe-head"><b>스타필드 직원식당</b><span>' + esc(cafeteria.hours || '') + ' · 눌러서 반찬 보기</span></div>' +
+          '<div class="cafe-head"><b>스타필드 직원식당</b><span>반찬 보기 ›</span></div>' +
           '<div class="cafe-grid">' +
             '<div class="cafe-pill"><em>중식 1</em><b>' + esc(mainOf(menu.l1)) + '</b></div>' +
             '<div class="cafe-pill"><em>중식 2</em><b>' + esc(mainOf(menu.l2)) + '</b></div>' +
@@ -742,7 +742,6 @@
         '</div>' +
         '<div class="pday-remain' + (over ? ' over' : '') + '">' +
           '<span>' + (over ? '<b>' + fmt(total - goal) + '</b><small class="kcal-u"> kcal</small> 초과' : '<b>' + fmt(remainKcal) + '</b><small class="kcal-u"> kcal</small> 남음') + '</span>' +
-          '<span class="pday-sub">' + fmt(total) + '/' + fmt(goal) + '</span>' +
         '</div>' +
         '<div class="goal-bar' + (over ? ' over' : '') + '"><i style="width:' + Math.min(100, total / goal * 100) + '%"></i></div>';
 
@@ -1229,7 +1228,8 @@
       if (add) openAdd(add.dataset.add);
     });
 
-    $('#dayAddBtn').addEventListener('click', function () { openAdd(ui.who); });
+    var dayAddBtn = $('#dayAddBtn');
+    if (dayAddBtn) dayAddBtn.addEventListener('click', function () { openAdd(ui.who); });
 
     $('#addClose').addEventListener('click', function () { closeSheet($('#addSheet'), $('#addBackdrop')); });
     $('#addBackdrop').addEventListener('click', function () { closeSheet($('#addSheet'), $('#addBackdrop')); });

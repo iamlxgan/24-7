@@ -7,7 +7,7 @@
   --gray:#8E8E93;
   --gray2:#C7C7CC;
   --line:#E5E5EA;
-  --blue:#0A84FF;
+  --blue:#6B93C0;
   --logan:#86A9CE;
   --lily:#DB9AA6;
   --pink:#DB9AA6;
@@ -301,7 +301,8 @@ svg{display:block}
 .calendar{padding:10px 8px 12px}
 .weekdays{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:2px}
 .weekdays span{text-align:center;font-size:11px;font-weight:500;color:var(--gray);padding:4px 0}
-.weekdays span:first-child{color:#D98C8C}
+.weekdays span:nth-child(6){color:var(--logan)}
+.weekdays span:last-child{color:#D98C8C}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
 .cal-cell{
   position:relative;min-height:42px;border-radius:11px;padding:6px 1px 5px;
@@ -346,7 +347,7 @@ svg{display:block}
 .pday-name{font-size:14px;font-weight:700}
 .pday-head .pday-plus{margin-left:auto;width:24px;height:24px;font-size:16px}
 .pday-toggles{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
-.pday-toggles .wo{justify-content:center;width:100%;margin:0;height:28px;border-radius:9px;padding:0 5px;font-size:11px}
+.pday-toggles .wo{justify-content:center;width:100%;margin:0;height:28px;border-radius:9px;padding:0 5px;font-size:11px;background:#F7F7FA}
 .pday-remain{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin-top:9px;font-size:12px;color:var(--gray)}
 .pday-remain b{font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 .pday-remain small.kcal-u{font-size:10px;font-weight:600;color:var(--gray)}
@@ -534,6 +535,6 @@ svg{display:block}
 .ratio-opt:active{transform:scale(.98);background:#F2F2F7}
 .ratio-opt strong{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
 .ratio-opt span{font-size:13px;font-weight:500;color:var(--gray)}
-.streak-pill{font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:999px;background:rgba(255,149,0,.12);color:#C96A00;margin-left:4px;white-space:nowrap;flex:none}
+.streak-pill{font-size:11px;font-weight:600;color:var(--gray);margin-left:1px;white-space:nowrap;flex:none}
 .wo.fast-chk.done{background:rgba(255,149,0,.14);color:#C96A00}
 .wo.fast-chk.done .wo-check{background:#FF9500;border-color:#FF9500;color:#fff}
