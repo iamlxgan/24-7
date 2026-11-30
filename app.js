@@ -1315,7 +1315,9 @@
     $('#quickGrid').addEventListener('click', function (ev) {
       var c = ev.target.closest('[data-cn]');
       if (c) {
-        addFood(ui.sheetWho, ui.sheetDate, ui.sheetMeal, c.dataset.cn, Number(c.dataset.ck));
+        var cName = c.dataset.cn, cKcal = Number(c.dataset.ck);
+        addFood({ who: ui.sheetWho, meal: ui.sheetMeal, name: cName, kcal: cKcal, date: ui.sheetDate });
+        showToast(WHO[ui.sheetWho].name + ' · ' + mealLabel(ui.sheetMeal) + '에 ' + cName + ' ' + cKcal + 'kcal 추가');
         closeSheet($('#addSheet'), $('#addBackdrop'));
         return;
       }
