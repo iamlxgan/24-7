@@ -643,6 +643,7 @@
       var over = total > goal;
 
       var didWorkout = workoutDone(who, ui.selected);
+      var remainKcal = goal - total;
       html += '<div class="pday ' + who + '">' +
         '<div class="pday-head">' +
           '<i class="who-dot ' + who + '"></i>' +
@@ -652,11 +653,12 @@
             '<span class="wo-label">' + (didWorkout ? '운동 완료' : '운동') + '</span>' +
           '</button>' +
           '<span class="pday-total">' + fmt(total) + '<small> / ' + fmt(goal) + '</small></span>' +
+          '<button class="pday-plus" type="button" data-add="' + who + '" aria-label="' + WHO[who].name + ' 음식 추가">+</button>' +
         '</div>' +
-        '<div class="goal-bar' + (over ? ' over' : '') + '"><i style="width:' + Math.min(100, total / goal * 100) + '%"></i></div>' +
-        '<div class="pday-note' + (over ? ' over' : (total ? ' left' : '')) + '">' +
-          (over ? '목표보다 ' + fmt(total - goal) + 'kcal 더 먹었어요' : (total ? fmt(goal - total) + 'kcal 남았어요' : '아직 기록이 없어요')) +
-        '</div>';
+        '<div class="pday-remain' + (over ? ' over' : '') + '">' +
+          (over ? '<b>' + fmt(total - goal) + ' kcal</b> 초과했어요' : '<b>' + fmt(remainKcal) + ' kcal</b> 남았어요') +
+        '</div>' +
+        '<div class="goal-bar' + (over ? ' over' : '') + '"><i style="width:' + Math.min(100, total / goal * 100) + '%"></i></div>';
 
       var byMeal = {};
       items.forEach(function (e) { (byMeal[e.meal] = byMeal[e.meal] || []).push(e); });
@@ -673,7 +675,6 @@
         });
         html += '</div>';
       });
-      html += '<button class="pday-add" type="button" data-add="' + who + '">+ ' + WHO[who].name + ' 음식 추가</button>';
       html += '</div>';
     });
     $('#dayDetail').innerHTML = html;

@@ -485,3 +485,9 @@ svg{display:block}
 .reset-link{margin-top:8px;font-size:12px;color:var(--gray);font-weight:500;padding:4px 10px;border-radius:8px;display:inline-block}
 .reset-link:active{background:#EFEFF4}
 .reset-link[hidden]{display:none}
+.pday-remain{font-size:15px;font-weight:500;color:var(--ink2);margin:6px 0 8px;letter-spacing:-.02em}
+.pday-remain b{font-size:19px;font-weight:700;color:var(--ink)}
+.pday-remain.over,.pday-remain.over b{color:var(--red)}
+.pday-plus{width:26px;height:26px;border-radius:50%;background:#EFEFF4;color:var(--blue);font-size:17px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;margin-left:8px;flex:none}
+.pday-plus:active{background:#E2E2E7}
+.fab{display:none}
