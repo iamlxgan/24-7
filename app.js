@@ -625,7 +625,7 @@
     var t = totals();
     $('#monthTitle').textContent = ui.viewY + '년 ' + (ui.viewM + 1) + '월';
     var days = new Date(ui.viewY, ui.viewM + 1, 0).getDate();
-    var lead = new Date(ui.viewY, ui.viewM, 1).getDay();
+    var lead = (new Date(ui.viewY, ui.viewM, 1).getDay() + 6) % 7;
     var html = '';
     for (var i = 0; i < lead; i++) html += '<div class="cal-cell blank"></div>';
     for (var d = 1; d <= days; d++) {
