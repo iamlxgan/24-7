@@ -84,7 +84,8 @@
       sessions: { logan: defSession(), lily: defSession() },
       fastDays: {},
       entries: {},
-      water: {}
+      water: {},
+      workouts: {}
     };
   }
 
@@ -150,6 +151,16 @@
         if (p.length !== 2 || WHOS.indexOf(p[0]) < 0) return;
         if (!/^\d{4}-\d{2}-\d{2}$/.test(p[1])) return;
         d.water[p[0] + '|' + p[1]] = { ml: clampNum(w.ml, 0, WATER_MAX, 0), t: Number(w.t) || 0 };
+      });
+    }
+    if (doc.workouts && typeof doc.workouts === 'object') {
+      Object.keys(doc.workouts).forEach(function (key) {
+        var w = doc.workouts[key];
+        if (!w || typeof w !== 'object') return;
+        var p = String(key).split('|');
+        if (p.length !== 2 || WHOS.indexOf(p[0]) < 0) return;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(p[1])) return;
+        d.workouts[p[0] + '|' + p[1]] = { done: !!w.done, t: Number(w.t) || 0 };
       });
     }
     return d;
@@ -278,7 +289,7 @@
 
   /* ───────── 단식 화면 ───────── */
   function renderPersonSwitch() {
-    document.querySelectorAll('#tab-fasting .segmented button[data-who]').forEach(function (b) {
+    document.querySelectorAll('.person-seg button[data-who]').forEach(function (b) {
       b.classList.toggle('active', b.dataset.who === ui.who);
     });
     document.documentElement.style.setProperty('--person', WHO[ui.who].color);
@@ -573,10 +584,13 @@
       var cls = 'cal-cell';
       if (date === TODAY) cls += ' today';
       if (date === ui.selected) cls += ' selected';
+      var wo = WHOS.filter(function (who) { return workoutDone(who, date); })
+        .map(function (who) { return '<i class="wo-dot ' + who + '"></i>'; }).join('');
       html += '<button type="button" class="' + cls + '" data-date="' + date + '">' +
         '<span class="cal-num">' + d + '</span>' +
         (lk ? '<span class="cal-k logan">' + compactKcal(lk) + '</span>' : '') +
         (lv ? '<span class="cal-k lily">' + compactKcal(lv) + '</span>' : '') +
+        (wo ? '<span class="cal-wo">' + wo + '</span>' : '') +
         '</button>';
     }
     $('#calGrid').innerHTML = html;
@@ -614,10 +628,15 @@
       var goal = s.goal;
       var over = total > goal;
 
+      var didWorkout = workoutDone(who, ui.selected);
       html += '<div class="pday ' + who + '">' +
         '<div class="pday-head">' +
           '<i class="who-dot ' + who + '"></i>' +
           '<span class="pday-name">' + WHO[who].name + '</span>' +
+          '<button class="wo' + (didWorkout ? ' done' : '') + '" type="button" data-wo="' + who + '" aria-pressed="' + (didWorkout ? 'true' : 'false') + '" aria-label="' + WHO[who].name + ' 운동 완료 표시">' +
+            '<span class="wo-check"><svg class="ic"><use href="#i-check"></use></svg></span>' +
+            '<span class="wo-label">' + (didWorkout ? '운동 완료' : '운동') + '</span>' +
+          '</button>' +
           '<span class="pday-total">' + fmt(total) + '<small> / ' + fmt(goal) + '</small></span>' +
         '</div>' +
         '<div class="goal-bar' + (over ? ' over' : '') + '"><i style="width:' + Math.min(100, total / goal * 100) + '%"></i></div>' +
@@ -714,15 +733,21 @@
     var ml = waterMl(who);
     var goal = state.settings[who].waterGoal || WHO[who].waterGoal;
     var pct = goal > 0 ? Math.round(ml / goal * 100) : 0;
-    $('#waterMl').textContent = fmt(ml);
-    $('#waterGoalText').textContent = '목표 ' + fmt(goal) + ' ml';
-    $('#waterPct').textContent = pct + '%';
-    var whoLabel = $('#waterWhoText');
-    whoLabel.textContent = WHO[who].name;
-    whoLabel.className = 'w-who ' + who;
     var fill = goal > 0 ? Math.min(1, ml / goal) : 0;
-    $('#glassWater').style.transform = 'translateY(' + ((1 - fill) * 31).toFixed(2) + 'px)';
+    $('#waterMl').textContent = fmt(ml);
+    $('#waterGoalText').textContent = fmt(goal);
+    $('#waterPct').textContent = pct + '%';
+    $('#waterGoalBar').style.width = (fill * 100).toFixed(1) + '%';
+    $('#waterRemain').textContent = ml >= goal ? '오늘 목표를 채웠어요' : fmt(goal - ml) + ' ml 남았어요';
+    $('#waterRemain').style.color = ml >= goal ? '#248A3D' : '';
+    $('#cupWater').style.transform = 'translateY(' + ((1 - fill) * 212).toFixed(1) + 'px)';
     $('#waterMinus').disabled = ml <= 0;
+    renderWaterBoth();
+  }
+  function renderWaterBoth() {
+    $('#waterBothStatus').innerHTML = WHOS.map(function (who) {
+      return '<b class="ps-' + who + '">' + WHO[who].name + '</b> ' + fmt(waterMl(who)) + ' ml';
+    }).join(' · ');
   }
 
   function deleteFood(id) {
@@ -834,7 +859,7 @@
     var out = {
       schema: 2,
       updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0),
-      settings: {}, sessions: {}, fastDays: {}, entries: {}, water: {}
+      settings: {}, sessions: {}, fastDays: {}, entries: {}, water: {}, workouts: {}
     };
     WHOS.forEach(function (who) {
       out.settings[who] = ((b.settings[who].t || 0) > (a.settings[who].t || 0)) ? b.settings[who] : a.settings[who];
@@ -861,6 +886,13 @@
       var x = a.water[k], y = b.water[k];
       out.water[k] = !x ? y : (!y ? x : ((y.t || 0) > (x.t || 0) ? y : x));
     });
+    var wok = {};
+    Object.keys(a.workouts).forEach(function (k) { wok[k] = 1; });
+    Object.keys(b.workouts).forEach(function (k) { wok[k] = 1; });
+    Object.keys(wok).forEach(function (k) {
+      var x = a.workouts[k], y = b.workouts[k];
+      out.workouts[k] = !x ? y : (!y ? x : ((y.t || 0) > (x.t || 0) ? y : x));
+    });
     return out;
   }
 
@@ -885,6 +917,11 @@
     for (var w = 0; w < wks.length; w++) {
       var mw = m.water[wks[w]], rw = r.water[wks[w]];
       if (!rw || (mw.ml || 0) !== (rw.ml || 0) || (mw.t || 0) > (rw.t || 0)) return true;
+    }
+    var wok = Object.keys(m.workouts);
+    for (var q = 0; q < wok.length; q++) {
+      var mo = m.workouts[wok[q]], ro = r.workouts[wok[q]];
+      if (!ro || !!mo.done !== !!ro.done || (mo.t || 0) > (ro.t || 0)) return true;
     }
     return false;
   }
@@ -956,6 +993,19 @@
     syncTimer = setTimeout(syncOnce, 700);
   }
 
+  /* ───────── 운동 완료 ───────── */
+  function workoutDone(who, date) {
+    var w = state.workouts[who + '|' + (date || TODAY)];
+    return !!(w && w.done);
+  }
+  function toggleWorkout(who) {
+    var key = who + '|' + ui.selected;
+    var was = workoutDone(who, ui.selected);
+    state.workouts[key] = { done: !was, t: Date.now() };
+    touch();
+    showToast(WHO[who].name + ' · ' + (was ? '운동 표시를 지웠어요' : '운동 완료로 표시했어요'));
+  }
+
   /* ───────── 렌더 ───────── */
   function renderAll() {
     renderPersonSwitch();
@@ -973,18 +1023,21 @@
 
   function setTab(tab) {
     ui.tab = tab;
-    $('#tab-fasting').hidden = tab !== 'fasting';
-    $('#tab-food').hidden = tab !== 'food';
-    $('#pageTitle').textContent = tab === 'fasting' ? '단식' : '식단';
+    ['fasting', 'food', 'water'].forEach(function (t) {
+      var panel = $('#tab-' + t);
+      if (panel) panel.hidden = t !== tab;
+    });
+    $('#pageTitle').textContent = tab === 'fasting' ? '단식' : (tab === 'food' ? '식단' : '물');
     document.querySelectorAll('.tab').forEach(function (b) {
       b.classList.toggle('active', b.dataset.tab === tab);
     });
+    if (tab === 'water') renderWater();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   /* ───────── 이벤트 ───────── */
   function bind() {
-    document.querySelectorAll('#tab-fasting .segmented button[data-who]').forEach(function (b) {
+    document.querySelectorAll('.person-seg button[data-who]').forEach(function (b) {
       b.addEventListener('click', function () {
         ui.who = b.dataset.who;
         localStorage.setItem('wf-who', ui.who);
@@ -1053,6 +1106,8 @@
     });
 
     $('#dayDetail').addEventListener('click', function (ev) {
+      var wo = ev.target.closest('[data-wo]');
+      if (wo) { toggleWorkout(wo.dataset.wo); return; }
       var del = ev.target.closest('[data-del]');
       if (del) { deleteFood(del.dataset.del); return; }
       var add = ev.target.closest('[data-add]');

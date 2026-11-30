@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -25,6 +25,8 @@
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.4 6.4l11.2 11.2M17.6 6.4L6.4 17.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.6l4.2 4.2 8.8-9.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.2s6.1 6.5 6.1 10.4a6.1 6.1 0 1 1-12.2 0C5.9 9.7 12 3.2 12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-glass" viewBox="0 0 24 24"><path d="M6.1 3.9h11.8l-1.5 15.4a2.6 2.6 0 0 1-2.6 2.3h-3.6a2.6 2.6 0 0 1-2.6-2.3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.7 11.4h8.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5.2 12h13.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9.4a6 6 0 1 0-12 0c0 4.2-1.6 5.4-1.6 5.4h15.2S18 13.6 18 9.4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.2 18.4a2 2 0 0 0 3.6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
 </svg>
 
@@ -59,11 +61,20 @@
 
     <!-- ───────── 단식 ───────── -->
     <section class="tab-panel" id="tab-fasting">
-      <div class="segmented" role="tablist" aria-label="누구의 단식인가요">
+      <div class="segmented person-seg" role="tablist" aria-label="누구의 단식인가요">
         <button class="active" data-who="logan" type="button" role="tab">로건</button>
         <button data-who="lily" type="button" role="tab">릴리</button>
       </div>
       <p class="people-status" id="peopleStatus">로건 · 릴리</p>
+
+      <div class="rate-row">
+        <span class="rate-label">단식 비율</span>
+        <div class="chips" id="presetRow">
+          <button type="button" data-eat="420">17:7</button>
+          <button type="button" data-eat="480">16:8</button>
+          <button type="button" data-eat="600">14:10</button>
+        </div>
+      </div>
 
       <section class="hero" id="clockCard">
         <div class="state-pill" id="statePill"><i></i><span id="statePillText">단식 중</span></div>
@@ -92,51 +103,11 @@
         <p class="caption" id="timerCaption">지금 시작하면 19:36에 종료돼요</p>
       </section>
 
-      <section class="group water-group">
-        <div class="card water-card">
-          <div class="water-head">
-            <span class="water-title"><svg class="ic"><use href="#i-drop"></use></svg>물 마시기</span>
-            <span class="water-amount"><b id="waterMl">0</b><em>ml</em></span>
-          </div>
-          <div class="water-body">
-            <button class="water-btn" id="waterPlus" type="button" aria-label="물 250ml 마시기">
-              <svg class="glass" viewBox="0 0 32 40" aria-hidden="true">
-                <defs>
-                  <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#8FDCFF"/><stop offset="1" stop-color="#32ADE6"/>
-                  </linearGradient>
-                  <clipPath id="glassClip"><path d="M5.4 6.2H26.6L23 33.2a4.4 4.4 0 0 1-4.4 3.8h-5.2a4.4 4.4 0 0 1-4.4-3.8Z"/></clipPath>
-                </defs>
-                <g clip-path="url(#glassClip)">
-                  <g class="glass-water" id="glassWater">
-                    <path d="M0 6.2q4 2 8 0t8 0 8 0 8 0V38H0Z" fill="url(#waterGrad)"/>
-                    <circle class="glass-bubble" cx="20" cy="15" r="1.5" fill="#fff" opacity=".5"/>
-                  </g>
-                </g>
-                <path d="M5.4 6.2H26.6L23 33.2a4.4 4.4 0 0 1-4.4 3.8h-5.2a4.4 4.4 0 0 1-4.4-3.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                <path d="M8.9 11.3c1.6.9 3 .9 4.6 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".38"/>
-              </svg>
-              <span class="water-btn-label">250ml</span>
-            </button>
-            <div class="water-info">
-              <span class="water-goal"><b id="waterWhoText" class="w-who logan">로건</b> · <span id="waterGoalText">목표 2,000 ml</span></span>
-              <span class="water-pct" id="waterPct">0%</span>
-            </div>
-            <button class="water-minus" id="waterMinus" type="button" aria-label="250ml 되돌리기" disabled>−250</button>
-          </div>
-        </div>
-      </section>
-
       <section class="group">
         <h2 class="group-title">식사 시간</h2>
         <div class="card rows">
           <label class="row"><span>시작</span><input type="time" id="eatStart" step="60"></label>
           <label class="row"><span>종료</span><input type="time" id="eatEnd" step="60"></label>
-        </div>
-        <div class="chips" id="presetRow">
-          <button type="button" data-eat="420">17:7</button>
-          <button type="button" data-eat="480">16:8</button>
-          <button type="button" data-eat="600">14:10</button>
         </div>
       </section>
 
@@ -192,6 +163,55 @@
         <div id="dayDetail"></div>
       </section>
     </section>
+
+    <!-- ───────── 물 ───────── -->
+    <section class="tab-panel" id="tab-water" hidden>
+      <div class="segmented person-seg" id="waterWho" role="tablist" aria-label="누구의 물인가요">
+        <button class="active" data-who="logan" type="button" role="tab">로건</button>
+        <button data-who="lily" type="button" role="tab">릴리</button>
+      </div>
+      <p class="people-status water-status" id="waterBothStatus"><b class="ps-logan">로건</b> 0 ml · <b class="ps-lily">릴리</b> 0 ml</p>
+
+      <section class="water-screen">
+        <div class="cup-stage">
+          <span class="cup-glow" aria-hidden="true"></span>
+          <svg class="big-cup" viewBox="0 0 200 250" aria-hidden="true">
+            <defs>
+              <linearGradient id="cupWaterGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#9BE3FF"/><stop offset=".55" stop-color="#5ECBF5"/><stop offset="1" stop-color="#32ADE6"/>
+              </linearGradient>
+              <clipPath id="cupClip"><path d="M32 38H168L155 206a14 14 0 0 1-14 13H59a14 14 0 0 1-14-13Z"/></clipPath>
+            </defs>
+            <g clip-path="url(#cupClip)">
+              <g class="cup-water" id="cupWater">
+                <path class="cup-wave" d="M-80 8q20 -9 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V250H-80Z" fill="url(#cupWaterGrad)"/>
+                <circle class="cup-bubble b1" cx="76" cy="96" r="4" fill="#fff" opacity=".5"/>
+                <circle class="cup-bubble b2" cx="120" cy="130" r="3" fill="#fff" opacity=".4"/>
+                <circle class="cup-bubble b3" cx="98" cy="168" r="5" fill="#fff" opacity=".3"/>
+              </g>
+            </g>
+            <path d="M32 38H168L155 206a14 14 0 0 1-14 13H59a14 14 0 0 1-14-13Z" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round"/>
+            <path d="M50 58c4 3 8 3 12 0" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" opacity=".22"/>
+          </svg>
+        </div>
+
+        <div class="water-readout">
+          <div class="water-amount"><b id="waterMl">0</b><span class="water-goal-inline">/ <span id="waterGoalText">2,000</span> ml</span></div>
+          <div class="water-bar"><i id="waterGoalBar"></i></div>
+          <div class="water-meta">
+            <span class="water-pct" id="waterPct">0%</span>
+            <span class="water-remain" id="waterRemain">2,000 ml 남았어요</span>
+          </div>
+        </div>
+
+        <button class="water-add" id="waterPlus" type="button">
+          <svg class="ic"><use href="#i-plus"></use></svg><span>250 ml 마시기</span>
+        </button>
+        <button class="water-sub" id="waterMinus" type="button" disabled>
+          <svg class="ic"><use href="#i-minus"></use></svg><span>250 ml</span>
+        </button>
+      </section>
+    </section>
   </main>
 
   <nav class="tabbar" aria-label="메뉴">
@@ -200,6 +220,9 @@
     </button>
     <button class="tab" data-tab="food" type="button">
       <svg class="ic"><use href="#i-cal"></use></svg><span>식단</span>
+    </button>
+    <button class="tab" data-tab="water" type="button">
+      <svg class="ic"><use href="#i-glass"></use></svg><span>물</span>
     </button>
   </nav>
 </div>
@@ -280,6 +303,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="caption center">자바스크립트를 켜 주세요.</p></noscript>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
