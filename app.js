@@ -848,10 +848,7 @@
       var cap = w === 'logan' ? 'Logan' : 'Lily';
       var wrap = $('#brickWrap' + cap);
       if (wrap) {
-        wrap.style.setProperty('--bx', (1 + wFill * 0.18).toFixed(3));
-        wrap.style.setProperty('--by', (1 - wFill * 0.03).toFixed(3));
-        wrap.style.setProperty('--bs', (wFill > 0 ? 0.38 + wFill * 0.78 : 0).toFixed(3));
-        wrap.style.setProperty('--bo', (wFill > 0 ? 0.45 + wFill * 0.5 : 0).toFixed(3));
+        wrap.classList.toggle('done', wGoal > 0 && wMl >= wGoal);
       }
       var mlEl = $('#brickMl' + cap);
       if (mlEl) mlEl.textContent = fmt(wMl) + ' ml';
