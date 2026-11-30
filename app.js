@@ -713,16 +713,15 @@
     var who = ui.who;
     var ml = waterMl(who);
     var goal = state.settings[who].waterGoal || WHO[who].waterGoal;
-    var pct = goal > 0 ? ml / goal * 100 : 0;
+    var pct = goal > 0 ? Math.round(ml / goal * 100) : 0;
     $('#waterMl').textContent = fmt(ml);
     $('#waterGoalText').textContent = '목표 ' + fmt(goal) + ' ml';
-    $('#waterPct').textContent = Math.round(pct) + '%';
-    var bar = $('#waterBar');
-    bar.style.width = Math.min(100, pct) + '%';
-    bar.classList.toggle('full', ml >= goal);
+    $('#waterPct').textContent = pct + '%';
     var whoLabel = $('#waterWhoText');
     whoLabel.textContent = WHO[who].name;
     whoLabel.className = 'w-who ' + who;
+    var fill = goal > 0 ? Math.min(1, ml / goal) : 0;
+    $('#glassWater').style.transform = 'translateY(' + ((1 - fill) * 31).toFixed(2) + 'px)';
     $('#waterMinus').disabled = ml <= 0;
   }
 

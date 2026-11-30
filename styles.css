@@ -164,27 +164,31 @@ svg{display:block}
 .water-amount{display:flex;align-items:baseline;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .water-amount b{font-size:22px;font-weight:700;line-height:1.1}
 .water-amount em{font-style:normal;font-size:12px;font-weight:600;color:var(--gray);margin-left:3px}
-.water-bar{height:6px;border-radius:99px;background:#F2F2F7;margin-top:9px;overflow:hidden}
-.water-bar i{display:block;height:100%;width:0;border-radius:99px;background:#32ADE6;transition:width .35s ease}
-.water-bar i.full{background:var(--green)}
-.water-meta{display:flex;align-items:center;justify-content:space-between;margin-top:7px;font-size:11.5px;color:var(--gray);font-variant-numeric:tabular-nums}
-.water-meta .w-who{font-weight:600}
-.water-meta .w-who.logan{color:var(--blue)}
-.water-meta .w-who.lily{color:var(--pink)}
-.water-btns{display:flex;gap:8px;margin-top:11px}
-.water-btns .minus{
-  width:66px;height:42px;border-radius:12px;background:#F2F2F7;color:var(--ink2);
-  font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;
+.water-body{display:flex;align-items:center;gap:12px;margin-top:11px}
+.water-btn{
+  width:70px;height:70px;flex:none;border-radius:21px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  background:#F0F7FF;background:color-mix(in srgb, var(--person) 9%, #fff);
+  color:var(--person);
+  transition:transform .13s cubic-bezier(.2,.9,.25,1),background .15s;
+}
+.water-btn:active{transform:scale(.93)}
+.water-btn .glass{width:29px;height:36px;display:block;overflow:visible;color:#32ADE6}
+.glass-water{transform:translateY(31px);transition:transform .5s cubic-bezier(.22,.85,.24,1)}
+.water-btn-label{font-size:10.5px;font-weight:700;letter-spacing:-.01em;color:var(--person);font-variant-numeric:tabular-nums}
+.water-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.water-goal{font-size:11.5px;color:var(--gray);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.water-goal .w-who{font-weight:600}
+.water-goal .w-who.logan{color:var(--blue)}
+.water-goal .w-who.lily{color:var(--pink)}
+.water-pct{font-size:14px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.water-minus{
+  width:56px;height:38px;flex:none;border-radius:11px;background:#F2F2F7;color:var(--ink2);
+  font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;
   transition:opacity .15s,transform .12s;
 }
-.water-btns .minus:disabled{opacity:.35}
-.water-btns .minus:active:not(:disabled){transform:scale(.97)}
-.water-btns .plus{
-  flex:1;height:42px;border-radius:12px;background:var(--person);color:#fff;
-  font-size:15px;font-weight:600;letter-spacing:-.01em;
-  font-variant-numeric:tabular-nums;transition:transform .12s,opacity .15s;
-}
-.water-btns .plus:active{transform:scale(.985);opacity:.9}
+.water-minus:disabled{opacity:.32}
+.water-minus:active:not(:disabled){transform:scale(.96)}
 
 /* ── groups ── */
 .group{margin-top:24px}

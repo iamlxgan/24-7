@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -98,14 +98,31 @@
             <span class="water-title"><svg class="ic"><use href="#i-drop"></use></svg>물 마시기</span>
             <span class="water-amount"><b id="waterMl">0</b><em>ml</em></span>
           </div>
-          <div class="water-bar"><i id="waterBar"></i></div>
-          <div class="water-meta">
-            <span><b id="waterWhoText" class="w-who logan">로건</b> · <span id="waterGoalText">목표 2,000 ml</span></span>
-            <span id="waterPct">0%</span>
-          </div>
-          <div class="water-btns">
-            <button class="minus" id="waterMinus" type="button" aria-label="250ml 되돌리기" disabled>−250</button>
-            <button class="plus" id="waterPlus" type="button">+250 ml</button>
+          <div class="water-body">
+            <button class="water-btn" id="waterPlus" type="button" aria-label="물 250ml 마시기">
+              <svg class="glass" viewBox="0 0 32 40" aria-hidden="true">
+                <defs>
+                  <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#8FDCFF"/><stop offset="1" stop-color="#32ADE6"/>
+                  </linearGradient>
+                  <clipPath id="glassClip"><path d="M5.4 6.2H26.6L23 33.2a4.4 4.4 0 0 1-4.4 3.8h-5.2a4.4 4.4 0 0 1-4.4-3.8Z"/></clipPath>
+                </defs>
+                <g clip-path="url(#glassClip)">
+                  <g class="glass-water" id="glassWater">
+                    <path d="M0 6.2q4 2 8 0t8 0 8 0 8 0V38H0Z" fill="url(#waterGrad)"/>
+                    <circle class="glass-bubble" cx="20" cy="15" r="1.5" fill="#fff" opacity=".5"/>
+                  </g>
+                </g>
+                <path d="M5.4 6.2H26.6L23 33.2a4.4 4.4 0 0 1-4.4 3.8h-5.2a4.4 4.4 0 0 1-4.4-3.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M8.9 11.3c1.6.9 3 .9 4.6 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".38"/>
+              </svg>
+              <span class="water-btn-label">250ml</span>
+            </button>
+            <div class="water-info">
+              <span class="water-goal"><b id="waterWhoText" class="w-who logan">로건</b> · <span id="waterGoalText">목표 2,000 ml</span></span>
+              <span class="water-pct" id="waterPct">0%</span>
+            </div>
+            <button class="water-minus" id="waterMinus" type="button" aria-label="250ml 되돌리기" disabled>−250</button>
           </div>
         </div>
       </section>
@@ -263,6 +280,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="caption center">자바스크립트를 켜 주세요.</p></noscript>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
