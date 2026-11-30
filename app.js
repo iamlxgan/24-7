@@ -686,6 +686,26 @@
   function renderDayDetail() {
     $('#dayTitle').textContent = longDate(ui.selected);
     var html = '';
+    var menu = cafeteria && cafeteria.days && cafeteria.days[ui.selected];
+    if (menu) {
+      var mainOf = function (s) { return String(s || '').split(' · ')[0]; };
+      html += '<details class="cafe-card">' +
+        '<summary class="cafe-sum">' +
+          '<div class="cafe-head"><b>스타필드 직원식당</b><span>' + esc(cafeteria.hours || '') + ' · 눌러서 반찬 보기</span></div>' +
+          '<div class="cafe-grid">' +
+            '<div class="cafe-pill"><em>중식 1</em><b>' + esc(mainOf(menu.l1)) + '</b></div>' +
+            '<div class="cafe-pill"><em>중식 2</em><b>' + esc(mainOf(menu.l2)) + '</b></div>' +
+            '<div class="cafe-pill"><em>석식</em><b>' + esc(mainOf(menu.dn)) + '</b></div>' +
+            '<div class="cafe-pill"><em>샐러드·샌드</em><b>' + esc(menu.sd) + '</b></div>' +
+          '</div>' +
+        '</summary>' +
+        '<div class="cafe-full">' +
+          '<div class="cafe-row"><em>중식 1</em><span>' + esc(menu.l1) + '</span></div>' +
+          '<div class="cafe-row"><em>중식 2</em><span>' + esc(menu.l2) + '</span></div>' +
+          '<div class="cafe-row"><em>석식</em><span>' + esc(menu.dn) + '</span></div>' +
+        '</div>' +
+      '</details>';
+    }
     WHOS.forEach(function (who) {
       var s = state.settings[who];
       var items = Object.keys(state.entries).map(function (id) { return state.entries[id]; })
@@ -737,26 +757,6 @@
       });
       html += '</div>';
     });
-    var menu = cafeteria && cafeteria.days && cafeteria.days[ui.selected];
-    if (menu) {
-      var mainOf = function (s) { return String(s || '').split(' · ')[0]; };
-      html += '<details class="cafe-card">' +
-        '<summary class="cafe-sum">' +
-          '<div class="cafe-head"><b>스타필드 직원식당</b><span>' + esc(cafeteria.hours || '') + ' · 눌러서 반찬 보기</span></div>' +
-          '<div class="cafe-grid">' +
-            '<div class="cafe-pill"><em>중식 1</em><b>' + esc(mainOf(menu.l1)) + '</b></div>' +
-            '<div class="cafe-pill"><em>중식 2</em><b>' + esc(mainOf(menu.l2)) + '</b></div>' +
-            '<div class="cafe-pill"><em>석식</em><b>' + esc(mainOf(menu.dn)) + '</b></div>' +
-            '<div class="cafe-pill"><em>샐러드·샌드</em><b>' + esc(menu.sd) + '</b></div>' +
-          '</div>' +
-        '</summary>' +
-        '<div class="cafe-full">' +
-          '<div class="cafe-row"><em>중식 1</em><span>' + esc(menu.l1) + '</span></div>' +
-          '<div class="cafe-row"><em>중식 2</em><span>' + esc(menu.l2) + '</span></div>' +
-          '<div class="cafe-row"><em>석식</em><span>' + esc(menu.dn) + '</span></div>' +
-        '</div>' +
-      '</details>';
-    }
     $('#dayDetail').innerHTML = html;
   }
 

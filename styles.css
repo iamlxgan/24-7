@@ -501,7 +501,7 @@ svg{display:block}
 .pday-remain.over,.pday-remain.over b{color:var(--red)}
 .pday-plus{width:26px;height:26px;border-radius:50%;background:#EFEFF4;color:var(--blue);font-size:17px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;margin-left:8px;flex:none}
 .pday-plus:active{background:#E2E2E7}
-.cafe-card{margin-top:8px;padding:10px 12px;background:#fff;border-radius:14px;box-shadow:var(--shadow)}
+.cafe-card{margin:0 0 10px;padding:10px 12px;background:#fff;border-radius:14px;box-shadow:var(--shadow)}
 .cafe-sum{list-style:none;cursor:pointer}
 .cafe-sum::-webkit-details-marker{display:none}
 .cafe-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:7px}
