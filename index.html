@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -100,23 +100,6 @@
 
         <button class="primary" id="timerBtn" type="button">식사 시작</button>
         <p class="caption" id="timerCaption">지금 시작하면 19:36에 종료돼요</p>
-      </section>
-
-      <section class="group">
-        <h2 class="group-title">식사 시간</h2>
-        <div class="card rows">
-          <label class="row"><span>시작</span><input type="time" id="eatStart" step="60"></label>
-          <label class="row"><span>종료</span><input type="time" id="eatEnd" step="60"></label>
-        </div>
-      </section>
-
-      <section class="group">
-        <h2 class="group-title">알림</h2>
-        <div class="card rows">
-          <button class="row action" id="notifyBtn" type="button">
-            <span>식사 종료 알림</span><em id="notifyState">켜기</em>
-          </button>
-        </div>
       </section>
     </section>
 
@@ -286,6 +269,19 @@
   </div>
   <button class="primary" id="saveGoals" type="button">저장</button>
 
+  <h3 class="sub-title">식사 시간 직접 설정</h3>
+  <div class="card rows tight">
+    <label class="row"><span>시작</span><input type="time" id="eatStart" step="60"></label>
+    <label class="row"><span>종료</span><input type="time" id="eatEnd" step="60"></label>
+  </div>
+
+  <h3 class="sub-title">알림</h3>
+  <div class="card rows tight">
+    <button class="row action" id="notifyBtn" type="button">
+      <span>식사 종료 알림</span><em id="notifyState">켜기</em>
+    </button>
+  </div>
+
   <h3 class="sub-title">동기화</h3>
   <div class="card rows tight">
     <div class="row"><span>상태</span><em id="syncDetail">-</em></div>
@@ -302,6 +298,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="caption center">자바스크립트를 켜 주세요.</p></noscript>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
