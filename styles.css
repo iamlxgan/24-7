@@ -340,9 +340,16 @@ svg{display:block}
 .add-link{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--blue);padding:4px}
 .add-link .ic{width:14px;height:14px}
 
-.pday{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.pday-head{display:flex;align-items:center;gap:7px}
-.pday-name{font-size:15px;font-weight:600}
+.pday-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.pday{background:#fff;border-radius:16px;padding:11px;margin:0;box-shadow:0 1px 2px rgba(0,0,0,.04);min-width:0}
+.pday-head{display:flex;align-items:center;gap:5px}
+.pday-name{font-size:14px;font-weight:700}
+.pday-head .pday-plus{margin-left:auto;width:24px;height:24px;font-size:16px}
+.pday-toggles{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+.pday-toggles .wo{justify-content:center;width:100%;margin:0;height:28px;border-radius:9px;padding:0 5px;font-size:11px}
+.pday-remain{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin-top:9px;font-size:12px;color:var(--gray)}
+.pday-remain b{font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.pday-sub{font-size:10.5px;color:var(--gray2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wo{
   display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px 0 5px;
   border-radius:999px;background:#F2F2F7;color:var(--gray);

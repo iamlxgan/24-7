@@ -706,6 +706,7 @@
         '</div>' +
       '</details>';
     }
+    html += '<div class="pday-grid">';
     WHOS.forEach(function (who) {
       var s = state.settings[who];
       var items = Object.keys(state.entries).map(function (id) { return state.entries[id]; })
@@ -723,6 +724,10 @@
         '<div class="pday-head">' +
           '<i class="who-dot ' + who + '"></i>' +
           '<span class="pday-name">' + WHO[who].name + '</span>' +
+          '<span class="streak-pill">' + myStreak + '일째</span>' +
+          '<button class="pday-plus" type="button" data-add="' + who + '" aria-label="' + WHO[who].name + ' 음식 추가">+</button>' +
+        '</div>' +
+        '<div class="pday-toggles">' +
           '<button class="wo' + (didWorkout ? ' done' : '') + '" type="button" data-wo="' + who + '" aria-pressed="' + (didWorkout ? 'true' : 'false') + '" aria-label="' + WHO[who].name + ' 운동 완료 표시">' +
             '<span class="wo-check"><svg class="ic"><use href="#i-check"></use></svg></span>' +
             '<span class="wo-label">' + (didWorkout ? '운동 완료' : '운동') + '</span>' +
@@ -731,12 +736,10 @@
             '<span class="wo-check"><svg class="ic"><use href="#i-check"></use></svg></span>' +
             '<span class="wo-label">단식</span>' +
           '</button>' +
-          '<span class="streak-pill">' + myStreak + '일째</span>' +
-          '<span class="pday-total">' + fmt(total) + '<small> / ' + fmt(goal) + '</small></span>' +
-          '<button class="pday-plus" type="button" data-add="' + who + '" aria-label="' + WHO[who].name + ' 음식 추가">+</button>' +
         '</div>' +
         '<div class="pday-remain' + (over ? ' over' : '') + '">' +
-          (over ? '<b>' + fmt(total - goal) + ' kcal</b> 초과했어요' : '<b>' + fmt(remainKcal) + ' kcal</b> 남았어요') +
+          (over ? '<b>' + fmt(total - goal) + '</b> 초과' : '<b>' + fmt(remainKcal) + '</b> 남음') +
+          '<span class="pday-sub">' + fmt(total) + '/' + fmt(goal) + '</span>' +
         '</div>' +
         '<div class="goal-bar' + (over ? ' over' : '') + '"><i style="width:' + Math.min(100, total / goal * 100) + '%"></i></div>';
 
@@ -757,6 +760,7 @@
       });
       html += '</div>';
     });
+    html += '</div>';
     $('#dayDetail').innerHTML = html;
   }
 
