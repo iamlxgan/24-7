@@ -516,14 +516,20 @@
     }
   }
 
-  function startEating() {
+  function startEating(eatHours) {
     var who = ui.who;
     primeAudio();
     if ('Notification' in window && Notification.permission === 'default') {
       try { Notification.requestPermission().then(updateNotifyRow).catch(function () {}); } catch (e) {}
     }
     var now = Date.now();
-    var eatMin = Math.round(eatLenSec(state.settings[who]) / 60);
+    var eatMin = eatHours ? eatHours * 60 : Math.round(eatLenSec(state.settings[who]) / 60);
+    if (eatHours) {
+      var s = state.settings[who];
+      var endSec = (hmToSec(s.eatStart) + eatHours * 3600) % 86400;
+      var hh = pad(Math.floor(endSec / 3600)), mm = pad(Math.floor((endSec % 3600) / 60));
+      updateSettings(who, { eatEnd: hh + ':' + mm });
+    }
     state.sessions[who] = { startAt: now, endAt: now + eatMin * 60000, eatMin: eatMin, t: now };
     touch();
     showToast('식사 타이머 시작 · ' + fmtClockSmart(now + eatMin * 60000) + ' 종료');
@@ -1103,7 +1109,16 @@
     $('#timerBtn').addEventListener('click', function () {
       var p = phaseFor(ui.who, new Date());
       if (p.eating && p.manual) startFasting();
-      else startEating();
+      else openSheet($('#startSheet'), $('#startBackdrop'));
+    });
+
+    $('#startClose').addEventListener('click', function () { closeSheet($('#startSheet'), $('#startBackdrop')); });
+    $('#startBackdrop').addEventListener('click', function () { closeSheet($('#startSheet'), $('#startBackdrop')); });
+    $('#ratioList').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-ratio]');
+      if (!b) return;
+      startEating(Number(b.dataset.ratio));
+      closeSheet($('#startSheet'), $('#startBackdrop'));
     });
 
     $('#timerReset').addEventListener('click', resetTimer);

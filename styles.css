@@ -500,4 +500,14 @@ svg{display:block}
 .pday-plus{width:26px;height:26px;border-radius:50%;background:#EFEFF4;color:var(--blue);font-size:17px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;margin-left:8px;flex:none}
 .pday-plus:active{background:#E2E2E7}
 .fab,.today-card,.stat-row{display:none}
+.start-desc{font-size:13px;color:var(--gray);line-height:1.45;margin:4px 2px 14px}
+.ratio-list{display:flex;flex-direction:column;gap:8px}
+.ratio-opt{
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;padding:15px 16px;border-radius:14px;background:#fff;
+  box-shadow:0 1px 2px rgba(0,0,0,.04);text-align:left;transition:transform .12s,background .15s;
+}
+.ratio-opt:active{transform:scale(.98);background:#F2F2F7}
+.ratio-opt strong{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.ratio-opt span{font-size:13px;font-weight:500;color:var(--gray)}
 .streak-pill{font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:999px;background:rgba(255,149,0,.12);color:#C96A00;margin-left:5px;white-space:nowrap;flex:none}
