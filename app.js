@@ -729,6 +729,7 @@
           '<i class="who-dot ' + who + '"></i>' +
           '<span class="pday-name">' + WHO[who].name + '</span>' +
           '<span class="streak-pill">' + myStreak + '일째</span>' +
+          '<button class="pday-plus" type="button" data-add="' + who + '" aria-label="' + WHO[who].name + ' 음식 추가">+</button>' +
         '</div>' +
         '<div class="pday-toggles">' +
           '<button class="wo' + (didWorkout ? ' done' : '') + '" type="button" data-wo="' + who + '" aria-pressed="' + (didWorkout ? 'true' : 'false') + '" aria-label="' + WHO[who].name + ' 운동 완료 표시">' +
@@ -1314,16 +1315,16 @@
     $('#quickGrid').addEventListener('click', function (ev) {
       var c = ev.target.closest('[data-cn]');
       if (c) {
-        $('#foodName').value = c.dataset.cn;
-        $('#foodKcal').value = c.dataset.ck;
+        var cName = c.dataset.cn, cKcal = Number(c.dataset.ck);
+        addFood({ who: ui.sheetWho, meal: ui.sheetMeal, name: cName, kcal: cKcal, date: ui.sheetDate });
+        showToast(WHO[ui.sheetWho].name + ' · ' + mealLabel(ui.sheetMeal) + '에 ' + cName + ' ' + cKcal + 'kcal 추가');
+        closeSheet($('#addSheet'), $('#addBackdrop'));
         return;
       }
       var b = ev.target.closest('[data-q]');
       if (!b) return;
-      var q = QUICK[Number(b.dataset.q)];
-      if (!q) return;
-      $('#foodName').value = q.name;
-      $('#foodKcal').value = q.kcal;
+      addQuickFood(Number(b.dataset.q));
+      closeSheet($('#addSheet'), $('#addBackdrop'));
     });
 
     $('#foodForm').addEventListener('submit', function (ev) {
