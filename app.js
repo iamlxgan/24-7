@@ -630,6 +630,18 @@
     return 9;
   }
 
+  function personFastStreak(who) {
+    var now = new Date();
+    var cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (!state.fastDays[who + '|' + ymd(cursor)]) cursor.setDate(cursor.getDate() - 1);
+    var n = 0;
+    while (n < 366 && state.fastDays[who + '|' + ymd(cursor)]) {
+      n++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return n;
+  }
+
   function renderDayDetail() {
     $('#dayTitle').textContent = longDate(ui.selected);
     var html = '';
@@ -644,6 +656,7 @@
 
       var didWorkout = workoutDone(who, ui.selected);
       var remainKcal = goal - total;
+      var myStreak = personFastStreak(who);
       html += '<div class="pday ' + who + '">' +
         '<div class="pday-head">' +
           '<i class="who-dot ' + who + '"></i>' +
@@ -652,6 +665,7 @@
             '<span class="wo-check"><svg class="ic"><use href="#i-check"></use></svg></span>' +
             '<span class="wo-label">' + (didWorkout ? '운동 완료' : '운동') + '</span>' +
           '</button>' +
+          '<span class="streak-pill">' + myStreak + '일째 단식 성공중</span>' +
           '<span class="pday-total">' + fmt(total) + '<small> / ' + fmt(goal) + '</small></span>' +
           '<button class="pday-plus" type="button" data-add="' + who + '" aria-label="' + WHO[who].name + ' 음식 추가">+</button>' +
         '</div>' +
