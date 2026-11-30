@@ -483,3 +483,6 @@ svg{display:block}
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important;animation:none !important}
 }
+.reset-link{margin-top:8px;font-size:12px;color:var(--gray);font-weight:500;padding:4px 10px;border-radius:8px;display:inline-block}
+.reset-link:active{background:#EFEFF4}
+.reset-link[hidden]{display:none}

@@ -112,12 +112,16 @@
         if (!s || typeof s !== 'object') return;
         var startAt = Number(s.startAt) || 0;
         var endAt = Number(s.endAt) || 0;
-        if (!startAt || !endAt || endAt < startAt) return;
+        var tVal = Number(s.t) || 0;
+        if (!startAt || !endAt || endAt < startAt) {
+          d.sessions[who] = { startAt: 0, endAt: 0, eatMin: 0, t: tVal };
+          return;
+        }
         d.sessions[who] = {
           startAt: startAt,
           endAt: endAt,
           eatMin: clampNum(s.eatMin, 1, 1440, Math.round((endAt - startAt) / 60000)),
-          t: Number(s.t) || 0
+          t: tVal
         };
       });
     }
@@ -368,6 +372,7 @@
     $('#timerCaption').textContent = active
       ? fmtClockSmart(p.sess.endAt) + ' 종료 예정'
       : '지금 시작하면 ' + fmtClockSmart(Date.now() + eatMs) + '에 종료돼요';
+    $('#timerReset').hidden = !p.manual;
 
     checkSessionEnd();
     renderPeopleStatus();
@@ -524,6 +529,13 @@
     saveNotified();
     touch();
     showToast('단식을 시작했어요');
+  }
+
+  function resetTimer() {
+    var who = ui.who;
+    state.sessions[who] = { startAt: 0, endAt: 0, eatMin: 0, t: Date.now() };
+    touch();
+    showToast('기본 시간으로 초기화했어요');
   }
 
   /* ───────── 식단 화면 ───────── */
@@ -1059,6 +1071,8 @@
       if (p.eating && p.manual) startFasting();
       else startEating();
     });
+
+    $('#timerReset').addEventListener('click', resetTimer);
 
     $('#waterPlus').addEventListener('click', function () { addWater(WATER_STEP); });
     $('#waterMinus').addEventListener('click', function () { addWater(-WATER_STEP); });
