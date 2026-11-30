@@ -14,6 +14,7 @@
     lily: { name: '릴리', color: '#DB9AA6', eatStart: '09:00', eatEnd: '19:00', goal: 1600, waterGoal: 2000 }
   };
   var WATER_STEP = 250;
+  var cafeteria = null;
   var WATER_MAX = 20000;
   var MEALS = [
     { id: 'breakfast', label: '아침' },
@@ -736,6 +737,16 @@
       });
       html += '</div>';
     });
+    var menu = cafeteria && cafeteria.days && cafeteria.days[ui.selected];
+    if (menu) {
+      html += '<div class="cafe-card">' +
+        '<div class="cafe-head"><b>스타필드 직원식당</b><span>' + esc(cafeteria.hours || '') + '</span></div>' +
+        '<div class="cafe-row"><em>중식 1</em><span>' + esc(menu.l1) + '</span></div>' +
+        '<div class="cafe-row"><em>중식 2</em><span>' + esc(menu.l2) + '</span></div>' +
+        '<div class="cafe-row"><em>샐러드·샌드</em><span>' + esc(menu.sd) + '</span></div>' +
+        '<div class="cafe-row"><em>석식</em><span>' + esc(menu.dn) + '</span></div>' +
+      '</div>';
+    }
     $('#dayDetail').innerHTML = html;
   }
 
@@ -1311,6 +1322,9 @@
     renderAll();
     setSync(navigator.onLine === false ? 'offline' : 'syncing');
     if (navigator.onLine !== false) syncOnce();
+    fetch('cafeteria.json?v=1').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (d && d.days) { cafeteria = d; renderDayDetail(); }
+    }).catch(function () {});
 
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       var swReloaded = false;
