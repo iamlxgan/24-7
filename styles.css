@@ -377,14 +377,14 @@ svg{display:block}
 .pday-note.over{color:var(--red)}
 .pday-note.left{color:#248A3D}
 
-.meal-group{margin-top:12px}
-.meal-label{display:block;font-size:11px;font-weight:600;color:var(--gray);margin-bottom:2px}
-.food-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #F7F7FA}
+.meal-group{margin-top:9px}
+.meal-label{display:block;font-size:10.5px;font-weight:600;color:var(--gray);margin-bottom:2px}
+.food-row{display:flex;align-items:center;gap:4px;padding:5px 0;border-bottom:1px solid #F7F7FA}
 .food-row:last-child{border-bottom:0}
-.food-name{flex:1;min-width:0;font-size:14px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.food-kcal{font-size:12px;font-weight:500;color:var(--gray);font-variant-numeric:tabular-nums}
-.food-kcal em{font-style:normal;font-size:9.5px;margin-left:1px}
-.del{width:26px;height:26px;border-radius:50%;color:var(--gray2);font-size:16px;display:flex;align-items:center;justify-content:center;flex:none}
+.food-name{flex:1;min-width:0;font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.food-kcal{flex:none;font-size:11px;font-weight:500;color:var(--gray);font-variant-numeric:tabular-nums;white-space:nowrap}
+.food-kcal em{font-style:normal;font-size:9px;margin-left:1px}
+.del{width:20px;height:20px;border-radius:50%;color:var(--gray2);font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
 .del:active{background:#FDECEC;color:var(--red)}
 .pday-empty{padding:14px 2px 4px;font-size:12.5px;color:var(--gray2);text-align:center}
 .pday-add{width:100%;text-align:left;font-size:13px;font-weight:600;color:var(--blue);padding:11px 0 1px;margin-top:6px;border-top:1px solid #F7F7FA}
@@ -448,13 +448,14 @@ svg{display:block}
 
 .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .quick-grid button{
-  display:flex;align-items:center;justify-content:space-between;gap:6px;
-  background:#fff;border-radius:12px;padding:11px 12px;
-  font-size:13px;font-weight:500;text-align:left;
+  display:flex;align-items:center;justify-content:space-between;gap:5px;
+  min-width:0;overflow:hidden;
+  background:#fff;border-radius:12px;padding:10px 10px;
+  font-size:12.5px;font-weight:500;text-align:left;
   transition:transform .12s,background .12s;
 }
 .quick-grid button:active{transform:scale(.98);background:#F2F2F7}
-.quick-grid .q-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quick-grid .q-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .quick-grid .q-kcal{font-size:11px;color:var(--gray);flex:none;font-variant-numeric:tabular-nums}
 #foodForm{margin-top:16px}
 #foodForm .primary{margin-top:12px}
