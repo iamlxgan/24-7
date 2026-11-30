@@ -266,17 +266,16 @@
       };
     }
 
-    if (sess && sess.startAt && sess.endAt && sameDay(new Date(sess.endAt), now)) {
-      var nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-      var startSec = hmToSec(s.eatStart);
-      var remain = ((startSec - nowSec) + 86400) % 86400;
-      if (remain === 0) remain = 86400;
+    if (sess && sess.startAt && sess.endAt && sess.endAt <= t) {
+      var fastGoalSec = Math.max(3600, (1440 - (sess.eatMin || Math.round(eatLenSec(s) / 60))) * 60);
       var elapsed = Math.max(0, (t - sess.endAt) / 1000);
+      var remain = Math.max(0, fastGoalSec - elapsed);
       return {
         eating: false, manual: true, sess: sess,
         remain: remain,
-        total: Math.max(86400 - eatLenSec(s), elapsed + remain),
-        elapsed: elapsed
+        total: fastGoalSec,
+        elapsed: elapsed,
+        completed: elapsed >= fastGoalSec
       };
     }
 
@@ -322,12 +321,26 @@
     var active = p.eating && p.manual;
 
     var pill = $('#statePill');
-    pill.classList.toggle('eating', p.eating);
-    $('#statePillText').textContent = p.eating ? '식사 가능' : '단식 중';
+    pill.classList.toggle('eating', p.eating || p.completed);
+    $('#statePillText').textContent = p.eating ? '식사 가능' : (p.completed ? '단식 성공!' : '단식 중');
 
-    $('#countdown').textContent = fmtHMS(p.remain);
-    $('#countdownLabel').textContent = p.eating ? '식사 마감까지' : '다음 식사까지';
-    $('#stateTitle').textContent = p.eating ? '지금은 먹어도 되어요!' : '지금은 참으세요!';
+    if (p.completed) {
+      $('#countdown').textContent = fmtHMS(p.elapsed);
+      $('#countdownLabel').textContent = '목표 달성 · 경과 시간';
+      $('#stateTitle').textContent = '단식 목표를 달성했어요!';
+    } else {
+      $('#countdown').textContent = fmtHMS(p.remain);
+      $('#countdownLabel').textContent = p.eating ? '식사 마감까지' : '목표 단식까지';
+      $('#stateTitle').textContent = p.eating ? '지금은 먹어도 되어요!' : '지금은 참으세요!';
+    }
+
+    if (p.manual && !p.eating && p.completed && p.sess) {
+      var goalDoneAt = p.sess.endAt + p.total * 1000;
+      var doneDate = ymd(new Date(goalDoneAt));
+      if (!state.fastDays[ui.who + '|' + doneDate]) {
+        markFastDayDate(ui.who, doneDate, goalDoneAt);
+      }
+    }
 
     var sub;
     if (p.eating && p.manual) sub = fmtClockSmart(p.sess.endAt) + ' 종료 예정';
@@ -495,9 +508,12 @@
   }
 
   /* ───────── 타이머 시작 / 종료 ───────── */
-  function markFastDay(who) {
-    var key = who + '|' + TODAY;
-    if (!state.fastDays[key]) state.fastDays[key] = { who: who, date: TODAY, t: Date.now() };
+  function markFastDayDate(who, date, tVal) {
+    var key = who + '|' + date;
+    if (!state.fastDays[key]) {
+      state.fastDays[key] = { who: who, date: date, t: tVal || Date.now() };
+      touch();
+    }
   }
 
   function startEating() {
@@ -506,7 +522,6 @@
     if ('Notification' in window && Notification.permission === 'default') {
       try { Notification.requestPermission().then(updateNotifyRow).catch(function () {}); } catch (e) {}
     }
-    markFastDay(who);
     var now = Date.now();
     var eatMin = Math.round(eatLenSec(state.settings[who]) / 60);
     state.sessions[who] = { startAt: now, endAt: now + eatMin * 60000, eatMin: eatMin, t: now };
@@ -516,7 +531,6 @@
 
   function startFasting() {
     var who = ui.who;
-    markFastDay(who);
     var now = Date.now();
     var prev = state.sessions[who] || defSession();
     state.sessions[who] = {
