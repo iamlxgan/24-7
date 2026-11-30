@@ -257,6 +257,10 @@ svg{display:block}
 }
 .chips button.active{color:var(--person);box-shadow:0 0 0 1.6px var(--person) inset}
 
+.person-seg{margin-bottom:10px}
+.person-seg button{display:flex;align-items:center;justify-content:center;gap:6px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--gray);display:inline-block;flex:none;transition:background .2s}
+.person-seg button.is-eating .status-dot{background:var(--green)}
 .rate-row{margin:0 0 10px}
 .rate-row .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:0}
 .rate-row .chips button{height:35px;background:rgba(255,255,255,.78)}

@@ -295,16 +295,18 @@
     document.documentElement.style.setProperty('--person', WHO[ui.who].color);
   }
 
-  var lastPeopleText = '';
+  var lastPeopleKey = '';
   function renderPeopleStatus() {
     var now = new Date();
-    var html = WHOS.map(function (who) {
-      var p = phaseFor(who, now);
-      return '<span class="ps-' + who + '">' + WHO[who].name + '</span> ' + (p.eating ? '식사 중' : '단식 중');
-    }).join(' · ');
-    if (html !== lastPeopleText) {
-      $('#peopleStatus').innerHTML = html;
-      lastPeopleText = html;
+    var key = WHOS.map(function (who) {
+      return who + ':' + (phaseFor(who, now).eating ? '1' : '0');
+    }).join('|');
+    if (key !== lastPeopleKey) {
+      document.querySelectorAll('.person-seg button[data-who]').forEach(function (b) {
+        var eating = phaseFor(b.dataset.who, now).eating;
+        b.classList.toggle('is-eating', eating);
+      });
+      lastPeopleKey = key;
     }
   }
 

@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -62,10 +62,9 @@
     <!-- ───────── 단식 ───────── -->
     <section class="tab-panel" id="tab-fasting">
       <div class="segmented person-seg" role="tablist" aria-label="누구의 단식인가요">
-        <button class="active" data-who="logan" type="button" role="tab">로건</button>
-        <button data-who="lily" type="button" role="tab">릴리</button>
+        <button class="active" data-who="logan" type="button" role="tab"><i class="status-dot" aria-hidden="true"></i>로건</button>
+        <button data-who="lily" type="button" role="tab"><i class="status-dot" aria-hidden="true"></i>릴리</button>
       </div>
-      <p class="people-status" id="peopleStatus">로건 · 릴리</p>
 
       <div class="rate-row">
         <div class="chips" id="presetRow">
@@ -303,6 +302,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="caption center">자바스크립트를 켜 주세요.</p></noscript>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
