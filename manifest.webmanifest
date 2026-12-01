@@ -1,6 +1,6 @@
 {
-  "name": "우리 단식",
-  "short_name": "우리 단식",
+  "name": "같이어트",
+  "short_name": "같이어트",
   "description": "로건과 릴리의 단식 타이머와 식단·칼로리 달력",
   "lang": "ko",
   "start_url": "./",
