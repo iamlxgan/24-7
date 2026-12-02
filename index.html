@@ -100,7 +100,11 @@
 
         <button class="primary" id="timerBtn" type="button">식사 시작</button>
         <p class="caption" id="timerCaption">지금 시작하면 19:36에 종료돼요</p>
-        <button class="reset-link" id="timerReset" type="button" hidden>기본 시간으로 초기화</button>
+        <div class="timer-links" id="timerLinks" hidden>
+          <button class="reset-link" id="timerAdjust" type="button">시작 시간 수정</button>
+          <span class="link-dot">·</span>
+          <button class="reset-link" id="timerReset" type="button">기본 시간으로 초기화</button>
+        </div>
       </section>
     </section>
 
@@ -241,6 +245,25 @@
 </div>
 
 <!-- 단식 비율 선택 시트 -->
+<div class="sheet-backdrop" id="adjustBackdrop" hidden></div>
+<div class="sheet" id="adjustSheet" role="dialog" aria-modal="true" aria-labelledby="adjustTitle" hidden>
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h2 id="adjustTitle">시작 시간 수정</h2>
+    <button class="sheet-close" id="adjustClose" type="button" aria-label="닫기"><svg class="ic sm"><use href="#i-x"></use></svg></button>
+  </div>
+  <p class="start-desc" id="adjustDesc">실제 식사 또는 단식을 시작한 시각을 골라 주세요.</p>
+  <div class="adj-quick" id="adjustQuick">
+    <button type="button" data-ago="30">30분 전</button>
+    <button type="button" data-ago="60">1시간 전</button>
+    <button type="button" data-ago="120">2시간 전</button>
+  </div>
+  <div class="adj-custom">
+    <input type="time" id="adjustTime" step="60">
+    <button class="primary" id="adjustApply" type="button">적용</button>
+  </div>
+</div>
+
 <div class="sheet-backdrop" id="startBackdrop" hidden></div>
 <div class="sheet" id="startSheet" role="dialog" aria-modal="true" aria-labelledby="startTitle" hidden>
   <div class="sheet-grab"></div>

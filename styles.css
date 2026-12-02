@@ -502,9 +502,18 @@ svg{display:block}
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important;animation:none !important}
 }
-.reset-link{margin-top:8px;font-size:12px;color:var(--gray);font-weight:500;padding:4px 10px;border-radius:8px;display:inline-block}
+.timer-links{margin-top:8px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.timer-links[hidden]{display:none}
+.link-dot{font-size:12px;color:var(--gray);opacity:.5}
+.reset-link{font-size:12px;color:var(--gray);font-weight:500;padding:4px 8px;border-radius:8px;display:inline-block}
 .reset-link:active{background:#EFEFF4}
 .reset-link[hidden]{display:none}
+.adj-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.adj-quick button{height:42px;border-radius:12px;background:#F2F2F7;color:var(--ink);font-size:14px;font-weight:600}
+.adj-quick button:active{background:#E5E5EA}
+.adj-custom{display:flex;gap:8px;align-items:center}
+.adj-custom input[type="time"]{flex:1;height:46px;border-radius:12px;border:1px solid #E5E5EA;padding:0 12px;font-size:16px;font-weight:600;background:#fff;color:var(--ink)}
+.adj-custom .primary{width:auto;padding:0 22px;height:46px;margin:0;flex:none}
 .pday-remain{font-size:15px;font-weight:500;color:var(--ink2);margin:6px 0 8px;letter-spacing:-.02em}
 .pday-remain b{font-size:19px;font-weight:700;color:var(--ink)}
 .pday-remain.over,.pday-remain.over b{color:var(--red)}

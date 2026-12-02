@@ -387,7 +387,7 @@
     $('#timerCaption').textContent = active
       ? fmtClockSmart(p.sess.endAt) + ' 종료 예정'
       : '지금 시작하면 ' + fmtClockSmart(Date.now() + eatMs) + '에 종료돼요';
-    $('#timerReset').hidden = !p.manual;
+    $('#timerLinks').hidden = !p.manual;
 
     checkSessionEnd();
     renderPeopleStatus();
@@ -565,6 +565,40 @@
     saveNotified();
     touch();
     showToast('단식을 시작했어요');
+  }
+
+  function openAdjustSheet() {
+    var p = phaseOf(ui.who);
+    var curMs = p.eating ? (p.sess.startAt || Date.now()) : (p.sess.endAt || Date.now());
+    var dt = new Date(curMs);
+    $('#adjustTime').value = pad(dt.getHours()) + ':' + pad(dt.getMinutes());
+    $('#adjustDesc').textContent = p.eating
+      ? '식사를 시작한 실제 시각으로 맞추면 종료 예정 시각도 함께 당겨져요.'
+      : '단식을 시작한 실제 시각으로 맞추면 경과 시간이 바로 계산돼요.';
+    $('#adjustBackdrop').hidden = false;
+    $('#adjustSheet').hidden = false;
+  }
+
+  function closeAdjustSheet() {
+    $('#adjustBackdrop').hidden = true;
+    $('#adjustSheet').hidden = true;
+  }
+
+  function applyAdjustStart(targetMs) {
+    var who = ui.who;
+    var p = phaseOf(who);
+    var prev = state.sessions[who] || defSession();
+    var now = Date.now();
+    var eatMin = prev.eatMin || Math.round(eatLenSec(state.settings[who]) / 60);
+    if (p.eating) {
+      state.sessions[who] = { startAt: targetMs, endAt: targetMs + eatMin * 60000, eatMin: eatMin, t: now };
+      showToast('식사 시작 시각을 ' + fmtClockSmart(targetMs) + '로 맞췄어요');
+    } else {
+      state.sessions[who] = { startAt: prev.startAt || targetMs, endAt: targetMs, eatMin: eatMin, t: now };
+      showToast('단식 시작 시각을 ' + fmtClockSmart(targetMs) + '로 맞췄어요');
+    }
+    touch();
+    closeAdjustSheet();
   }
 
   function resetTimer() {
@@ -1237,6 +1271,24 @@
     });
 
     $('#timerReset').addEventListener('click', resetTimer);
+    $('#timerAdjust').addEventListener('click', openAdjustSheet);
+    $('#adjustClose').addEventListener('click', closeAdjustSheet);
+    $('#adjustBackdrop').addEventListener('click', closeAdjustSheet);
+    $('#adjustQuick').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-ago]');
+      if (!btn) return;
+      var ago = Number(btn.dataset.ago) || 30;
+      applyAdjustStart(Date.now() - ago * 60000);
+    });
+    $('#adjustApply').addEventListener('click', function () {
+      var val = $('#adjustTime').value;
+      if (!val || val.indexOf(':') < 0) return;
+      var parts = val.split(':');
+      var d = new Date();
+      d.setHours(Number(parts[0]) || 0, Number(parts[1]) || 0, 0, 0);
+      if (d.getTime() > Date.now() + 60000) d.setDate(d.getDate() - 1);
+      applyAdjustStart(d.getTime());
+    });
 
     $('#waterPlus').addEventListener('click', function () { addWater(WATER_STEP); });
     $('#waterMinus').addEventListener('click', function () { addWater(-WATER_STEP); });
