@@ -1,5 +1,5 @@
 /* 우리 단식 — app shell cache */
-var CACHE = 'woori-fasting-v45';
+var CACHE = 'woori-fasting-v47';
 var ASSETS = [
   './',
   './index.html',

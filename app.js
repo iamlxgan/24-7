@@ -1269,6 +1269,24 @@
     });
 
     $('#timerReset').addEventListener('click', resetTimer);
+    var rb = $('#reloadBtn');
+    if (rb) rb.addEventListener('click', function () {
+      showToast('새 버전 불러오는 중...');
+      var jobs = [];
+      if ('caches' in window) {
+        jobs.push(caches.keys().then(function (ks) {
+          return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+        }).catch(function () {}));
+      }
+      if ('serviceWorker' in navigator) {
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+          return Promise.all(regs.map(function (r) { return r.update().catch(function () {}); }));
+        }).catch(function () {}));
+      }
+      Promise.all(jobs).finally(function () {
+        location.replace(location.pathname + '?v=' + Date.now());
+      });
+    });
     $('#timerAdjust').addEventListener('click', openAdjustSheet);
     $('#adjustClose').addEventListener('click', closeAdjustSheet);
     $('#adjustBackdrop').addEventListener('click', closeAdjustSheet);

@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="styles.css?v=46">
+<link rel="stylesheet" href="styles.css?v=47">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -28,6 +28,7 @@
   <symbol id="i-glass" viewBox="0 0 24 24"><path d="M6.1 3.9h11.8l-1.5 15.4a2.6 2.6 0 0 1-2.6 2.3h-3.6a2.6 2.6 0 0 1-2.6-2.3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.7 11.4h8.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5.2 12h13.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9.4a6 6 0 1 0-12 0c0 4.2-1.6 5.4-1.6 5.4h15.2S18 13.6 18 9.4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.2 18.4a2 2 0 0 0 3.6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <div class="app">
@@ -40,6 +41,9 @@
       <div class="nav-actions">
         <button class="sync" id="syncChip" type="button" aria-label="동기화 상태">
           <i class="sync-dot" id="syncDot"></i><span id="syncText">연결 중</span>
+        </button>
+        <button class="icon-btn" id="reloadBtn" type="button" aria-label="새로고침">
+          <svg class="ic"><use href="#i-refresh"></use></svg>
         </button>
         <button class="icon-btn" id="settingsBtn" type="button" aria-label="설정">
           <svg class="ic"><use href="#i-gear"></use></svg>
@@ -339,6 +343,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="caption center">자바스크립트를 켜 주세요.</p></noscript>
-<script src="app.js?v=46"></script>
+<script src="app.js?v=47"></script>
 </body>
 </html>
