@@ -575,13 +575,11 @@
     $('#adjustDesc').textContent = p.eating
       ? '식사를 시작한 실제 시각으로 맞추면 종료 예정 시각도 함께 당겨져요.'
       : '단식을 시작한 실제 시각으로 맞추면 경과 시간이 바로 계산돼요.';
-    $('#adjustBackdrop').hidden = false;
-    $('#adjustSheet').hidden = false;
+    openSheet($('#adjustSheet'), $('#adjustBackdrop'));
   }
 
   function closeAdjustSheet() {
-    $('#adjustBackdrop').hidden = true;
-    $('#adjustSheet').hidden = true;
+    closeSheet($('#adjustSheet'), $('#adjustBackdrop'));
   }
 
   function applyAdjustStart(targetMs) {
